@@ -35,6 +35,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Web/ItemCards.html" LogicalName="ItemCards.html" />
     <EmbeddedResource Include="Web/Platform.html" LogicalName="Platform.html" />
     <EmbeddedResource Include="Web/FivewayAnalyzer.html" LogicalName="FivewayAnalyzer.html" />
     <EmbeddedResource Include="Web\Poe1Affixes.json" LogicalName="Poe1Affixes.json" />

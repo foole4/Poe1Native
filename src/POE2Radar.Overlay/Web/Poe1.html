@@ -96,6 +96,13 @@ summary{cursor:pointer;color:var(--gold);padding:10px 0}
 .tabs{flex-wrap:wrap}.tabs button{padding-inline:9px}
 header a{color:var(--gold)}header{flex-wrap:wrap}
 #monsterStats{display:block;line-height:1.7;margin-top:10px}
+body.compact{padding:0;margin:0;overflow:hidden}
+.compact> :not(#mapBox),.compact #mapBox> :not(.view,.toolbar:first-child),.compact .toolbar h2{display:none}
+.compact #mapBox{position:fixed;inset:0;margin:0;padding:0;border:0;min-height:0;background:#080d0e}
+.compact .view{min-height:0;background:radial-gradient(ellipse,#193133,#080e10 72%)}
+.compact .toolbar{position:absolute;bottom:8px;left:0;right:0;justify-content:center;z-index:2;background:none;padding:0}
+.compact .toolbar button{font:14px Georgia;color:#ddca9d;background:#100d09eb;border:1px solid #695338;border-radius:2px}
+.compact .toolbar button.active{color:#fff1c0;border-color:#d0a660;background:#51331c}
 </style>
 </head>
 <body>
@@ -989,6 +996,7 @@ function paint(){
   marker('player',frame.x,frame.y);
 }
 async function poll(){
+  if(document.body.classList.contains("compact") && !innerWidth){setTimeout(poll,700);return}
   try{
     frame=await get('/state');
     const id=frame.session+'-'+frame.generation;
@@ -1050,6 +1058,12 @@ document.querySelectorAll('[data-pane]').forEach(btn=>btn.onclick=()=>{
 $('reset').onclick=async()=>{
   try{settings=await get('/api/defaults');controls();changed()}catch{status('Нет связи',true)}
 };
+if(window!==window.top && location.hash==='#platform'){
+  document.body.classList.add('compact');
+  document.body.append(mapBox);
+  overview=true;
+  resetCamera();
+}
 window.onresize=paint;
 get('/api/settings').then(data=>{settings=data;controls();status('Автосохранение');poll()})
   .catch(()=>status('Обновите страницу',true));

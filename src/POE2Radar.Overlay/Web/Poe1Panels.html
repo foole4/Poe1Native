@@ -15,19 +15,6 @@ input[type=number]{width:85px}#styles,.grid{display:grid;gap:10px;grid-template-
 .yes,#save{color:#82e2bf}.no{color:#aca193}.unknown,#warn{color:#f6ae78}.spacer{flex:1}
 #chips{margin:14px 0}#chips button{font-size:13px}summary{cursor:pointer}#status{color:#efd7ad}
 @media(max-width:650px){body{padding:10px}section{padding:10px}h1{font-size:25px}}
-.cell{background:#19352f;border-color:#438c7d}.cell:hover,.cell:focus-visible{outline:2px solid #ffcf85;background:#53402c}
-#tip,dialog{background:#070707;color:#c9c3b7;box-shadow:0 8px 35px #000b;padding:0;border:0;border-radius:0;max-height:90vh;width:min(430px,95vw);overflow:auto}
-#tip{position:fixed;pointer-events:none;z-index:10;font-size:15px}dialog::backdrop{background:#000a}
-#card{width:min(500px,95vw)}#card footer{padding:12px}#card button{display:block;margin:10px auto 0}
-.Unique{--ink:#ef924c}.Magic{--ink:#9292ff}.Rare{--ink:#ffff77}.Normal{--ink:#ddd}.Gem{--ink:#36d9b6}.Currency,.Unknown{--ink:#ccba91}
-.info{text-align:center;overflow-wrap:anywhere;border:1px solid var(--ink);padding:3px;background:linear-gradient(120deg,#161411,#070707 50%)}
-.nameplate{position:relative;padding:9px 28px;color:var(--ink);font:21px/1.25 Georgia,serif;background:linear-gradient(90deg,#0009,transparent,#0009),color-mix(in srgb,var(--ink) 22%,#100e0c);border-block:1px solid var(--ink);text-shadow:0 2px 2px black}
-.nameplate:before,.nameplate:after{content:"◈";position:absolute;top:50%;transform:translateY(-50%);font-size:24px}.nameplate:before{left:5px}.nameplate:after{right:5px}
-.info img{display:block;width:96px;height:96px;object-fit:contain;margin:8px auto 0}
-.band{padding:7px 12px}.band+.band:before{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,var(--ink),transparent);margin:-7px auto 7px;width:75%}
-.affix{color:#9898ff}.gems{color:#53ccb2}.origin{color:#b3aa9c;font-size:12px}.unidentified{color:#f66}
-.cell{border-color:var(--ink);background:#191819;color:var(--ink)}
-.modline{white-space:pre-line;margin:3px auto}.modline .raw{font:13px/1.45 Consolas,monospace;color:#d1c7bb}.tier{display:inline-block;margin-right:7px;border:1px solid #756d94;border-radius:4px;padding:0 5px;font:12px/19px Consolas,monospace;color:#c6c4ff}.tier.best{color:#fed686;border-color:#9d7331;background:#342814}.modgroup{color:#b0a895;margin-bottom:5px;font-size:13px}
 </style>
 <header><nav><a href="/">← Радар</a><a href="/plugins">Плагины</a></nav><span id="save" role="status">Подключение…</span></header>
 <h1>Интерфейс и предметы</h1>
@@ -55,12 +42,13 @@ input[type=number]{width:85px}#styles,.grid{display:grid;gap:10px;grid-template-
 <input type="search" placeholder="Имя, гем, путь, Metadata…" id="search"></div>
 <label><input type="checkbox" id="pictures" checked> Иконки PoEDB при наведении</label>
 <small>Браузер запрашивает картинку по пути Art/2DItems. Для полностью автономной работы отключите иконки. Нажмите на предмет, чтобы открыть карточку целиком.</small>
-<small id="refstatus"></small><div id="tip" hidden></div><dialog id="card"><div id="full"></div>
-<footer><div id="rawmods"></div><code id="meta"></code><code id="art"></code><button onclick="this.closest('dialog').close()">Закрыть</button></footer></dialog>
+<small id="refstatus"></small>
+<!-- ItemCards -->
 <div id="layouts"></div><p id="summary"></p><div id="content"></div><div class="row" id="pager"><button id="prev">←</button><span id="page"></span><button id="next">→</button></div>
 </section>
 <script>
 const $=s=>document.getElementById(s), el=(tag,text,cls)=>{let e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const {itemButton,hide,tabLabels,loadReference}=itemCards;
 let options,snap,paused=false,mode='items',page=0,serial=0,queue=Promise.resolve(),lastTime='';
 const kinds={panel:'Окна',slot:'Слоты',item:'Предметы',text:'Тексты',tab:'Вкладки',subtab:'Подвкладки',switch:'Переключатели',map:'Waypoint · цвет и толщина также для Atlas',page:'Содержимое вкладок',node:'Другие элементы'};
 const panels=['Inventory','Stash','Guild Stash','NPC','Rewards','Purchase','Atlas','Waypoint','League','Affinities','Skills'];
@@ -116,175 +104,6 @@ function effectCards(){
  if(!grid.childElementCount)grid.append(el('p','Нет подтверждённых записей. Пустой список не доказывает отсутствие эффектов.'));
  $('content').replaceChildren(grid)
 }
-const coord=n=>n.column==null?'': ' · X '+n.column+' Y '+n.row+' · '+n.columns+'×'+n.rows;
-function toneFor(it){
- return it.properties?.rarity||(it.gem?'Gem':it.path.startsWith('Metadata/Items/Currency/')?'Currency':'Unknown')
-}
-function artwork(it){
- const key=it.icon?.replace(/\.(?:dds|webp|png)$/i,'');
- if(!key||!/^Art\/2DItems\/(?:[\w '-]+\/)*[\w '-]+$/.test(key)||!$('pictures').checked)return null;
- const img=el('img');img.alt='';img.referrerPolicy='no-referrer';
- img.onerror=()=>img.remove();
- img.src='https://cdn.poedb.tw/image/'+key.split('/').map(encodeURIComponent).join('/')+'.webp';
- return img
-}
-// The local resource holds static rules, never item instances or player data.
-let reference=null;
-const families=new Map();
-async function loadReference(){
- try{
-  const response=await fetch('/api/affixes');
-  if(!response.ok)throw Error();
-  const data=await response.json();
-  for(const family of data.families)for(const [key] of family)families.set(key,family);
-  reference=data;
-  $('refstatus').textContent='Справочник PoE1 '+data.version+' · T1 — высший расчётный тир для базы. Для особых свойств и неоднозначных групп тир не указан.';
- }catch{
-  $('refstatus').textContent='Справочник недоступен. Для неизвестных свойств показаны ключи и значения.';
- }
-}
-function estimateTier(it,mod){
- if(mod.vector!==0xD8)return null;
- const family=families.get(mod.id),tags=reference?.bases[it.path];
- if(!family||!Array.isArray(tags))return null;
- // The first matching spawn weight wins, including a zero-weight exclusion.
- const allowed=family.filter(([,level,weights])=>weights.find(([tag])=>tags.includes(tag))?.[1]===1);
- const rank=allowed.findIndex(([key])=>key===mod.id);
- if(rank<0||allowed.length<2||new Set(allowed.map(r=>r[1])).size!==allowed.length)return null;
- return rank+1
-}
-function formatStat(raw,fmt,handlers){
- let n=raw;
- if(fmt==='ignore')return '';
- if(!Number.isFinite(n))return null;
- for(const op of handlers){
-  switch(op){
-   case 'negate':n=-n;break;
-   case 'double':n*=2;break;
-   case 'negate_and_double':n*=-2;break;
-   case 'divide_by_one_hundred':n/=100;break;
-   case 'divide_by_ten_1dp_if_required':case 'locations_to_metres':n/=10;break;
-   case 'milliseconds_to_seconds':case 'milliseconds_to_seconds_2dp_if_required':n/=1000;break;
-   case 'per_minute_to_per_second':case 'per_minute_to_per_second_2dp_if_required':n/=60;break;
-   default:return null
-  }
- }
- return (fmt==='+#'&&n>=0?'+':'')+Number(n.toFixed(3)).toLocaleString('ru-RU',{useGrouping:false})
-}
-function translatedMod(mod){
- const parts=reference?.translations[mod.id];
- if(!Array.isArray(parts))return null;
- const lines=[];
- for(const [offset,index] of parts){
-  let text=null;
-  for(const [template,args] of reference.templates[index]){
-   const values=[];
-   if(!args.every(([lo,hi,fmt,ops],i)=>{
-    const n=mod.values?.[offset+i];
-    if(n==null||(lo!=null&&n<lo)||(hi!=null&&n>hi))return false;
-    const value=formatStat(n,fmt,ops);
-    values.push(value);return value!=null
-   }))continue;
-   const line=template.replace(/\{(\d+)\}/g,(token,i)=>values[i]??token);
-   if(!line||/[{}]/.test(line))continue;
-   text=line;break
-  }
-  if(!text)return null;
-  lines.push(text)
- }
- return lines.join('\n')
-}
-function modLine(it,mod){
- const text=translatedMod(mod)||affixText(mod);
- const line=el('div',null,'modline');
- const tier=estimateTier(it,mod);
- if(tier){
-  const badge=el('span','T'+tier,'tier'+(tier===1?' best':''));
-  badge.title='Расчёт по группе и базе предмета, без ограничения уровнем предмета';
-  line.append(badge)
- }
- const label=el('span',text||mod.id+' · '+(mod.values?.join(' / ')||'—'),text?'':'raw');
- label.title=mod.id;line.append(label);
- return line
-}
-function affixText(mod){
- const [a,b]=mod.values||[];
- const id=mod.id.replace(/\d+$/,'');
- const stats={Strength:'силе',Dexterity:'ловкости',Intelligence:'интеллекту',IncreasedLife:'максимуму здоровья',IncreasedMana:'максимуму маны',HybridDexInt:'ловкости и интеллекту',HybridStrInt:'силе и интеллекту',HybridStrDex:'силе и ловкости'};
- if(a!=null&&Object.hasOwn(stats,id))return (a>=0?'+':'')+a+' к '+stats[id];
- if(a!=null){
-  const resist={FireResist:'огню',ColdResist:'холоду',LightningResist:'молнии',ChaosResist:'хаосу'};
-  if(Object.hasOwn(resist,id))return (a>=0?'+':'')+a+'% к сопротивлению '+resist[id];
-  const percent={MovementVelocity:'скорости передвижения',StunRecovery:'восстановления после оглушения и блока',LocalIncreasedPhysicalDamageReductionRatingPercent:'брони',LocalIncreasedEvasionRatingPercent:'уклонения'};
-  if(Object.hasOwn(percent,id))return Math.abs(a)+'% '+(a<0?'снижения ':'увеличения ')+percent[id];
-  if(/^StrengthUnique/.test(mod.id))return '+'+a+' к силе';
-  if(/^DexterityUnique/.test(mod.id))return '+'+a+' к ловкости';
-  if(/^IntelligenceUnique/.test(mod.id))return '+'+a+' к интеллекту';
-  if(mod.id==='AllResistancesUnique__26')return '+'+a+'% ко всем сопротивлениям стихиям';
-  if(mod.id==='LocalMaimOnHit2HImplicit_1')return a+'% шанс нанести увечье при попадании';
-  if(mod.id==='LocalReducedAttackSpeedUnique__2')return Math.abs(a)+'% снижения скорости атаки';
-  if(mod.id==='LocalIncreasedPhysicalDamagePercentUnique__22')return a+'% увеличения физического урона';
- }
- const element={Fire:'огнём',Cold:'холодом',Lightning:'молнией',Physical:'физического',Chaos:'хаосом'};
- const match=/^Added(Fire|Cold|Lightning|Physical|Chaos)Damage$/.exec(id);
- if(match&&a!=null&&b!=null)return 'Добавляет '+a+'–'+b+' '+(match[1]==='Physical'?'физического урона':'урона '+element[match[1]])+' к атакам';
- return null
-}
-function affixGroups(mods){
- const groups=new Map([
-  ['Собственные свойства',[]],['Префиксы',[]],['Суффиксы',[]],
-  ['Другие явные свойства',[]],['Зачарования',[]],['Прочие свойства',[]]
- ]);
- for(const mod of mods){
-  const type=reference?.affixTypes?.[mod.id];
-  let name='Прочие свойства';
-  if(mod.vector===0xC0)name='Собственные свойства';
-  if(mod.vector===0xF0)name='Зачарования';
-  if(mod.vector===0xD8)name=type==='prefix'?'Префиксы':type==='suffix'?'Суффиксы':'Другие явные свойства';
-  groups.get(name).push(mod)
- }
- return [...groups].filter(([,items])=>items.length)
-}
-function describe(n){
- const it=n.item,p=it.properties,path=it.path.split('/'),info=el('div',null,'info '+toneFor(it));
- const head=el('div',null,'nameplate');
- if(p?.title&&p.title!==it.name)head.append(el('div',p.title));
- head.append(el('div',it.name));info.append(head);
- const image=artwork(it);if(image)info.append(image);
- function block(lines,style=''){
-  const group=el('div',null,'band '+style);
-  for(const line of lines.filter(Boolean))group.append(el('div',line));
-  if(group.childElementCount)info.append(group)
- }
- block([path.slice(2,-1).join(' / '),p?.rarity,
-  it.stack!=null?'Количество · '+it.stack:'',
-  it.quality!=null?'Качество · +'+it.quality+'%':'']);
- const w=p?.weapon;
- if(w)block(['Базовый физический урон · '+w.min+'–'+w.max,'Шанс критического удара · '+(w.critical/100).toFixed(2)+'%','Атак в секунду · '+(1000/w.attackMs).toFixed(2)]);
- block([p?.level?'Уровень предмета · '+p.level:'',p?.required?'Требуется уровень '+p.required:'']);
- if(p?.identified===false)block(['Не опознано'],'unidentified');
- else if(p?.affixes?.length){
-  for(const [name,mods] of affixGroups(p.affixes)){
-   const band=el('div',null,'band affix');
-   band.append(el('div',name,'modgroup'),...mods.map(mod=>modLine(it,mod)));
-   info.append(band)
-  }
- }
- block([it.gem,...it.gems].filter(Boolean).map(g=>(g.socket>=0?'Гнездо '+g.socket+' · '+g.name+' · ':'')+'ур. '+(g.level??'?')+' · опыт '+(g.experience??'—')),'gems');
- block([p?.status,n.panel+(n.slot?' · '+n.slot:'')+coord(n)],'origin');
- return info
-}
-function tabLabels(nodes,prefix,visual){
- const buttons=nodes.filter(x=>x.path.startsWith(prefix)&&/^\d+$/.test(x.path.slice(prefix.length)));
- const labels=[];
- for(const b of buttons){
-  const children=nodes.filter(x=>x.path.startsWith(b.path+'/'));
-  if(visual&&!children.length)continue;
-  const label=children.find(x=>x.path===b.path+'/0/1'&&x.text)??[...children,b].filter(x=>x.text).sort((a,b)=>b.path.length-a.path.length)[0];
-  labels.push({x:b.x,index:Number(b.path.slice(prefix.length)),name:label?.text,path:label?.path})
- }
- return labels.sort((a,b)=>visual?a.x-b.x:a.index-b.index)
-}
 function showTabs(all,p,q,v){
  const container=$('layouts');
  for(const name of ['Stash','Guild Stash','Purchase']){
@@ -319,34 +138,6 @@ function showTabs(all,p,q,v){
   card.append(grid);
   container.append(card)
  }
-}
-const tip=$('tip');
-function hide(){tip.hidden=true}
-function show(button,n){
- tip.replaceChildren(describe(n));tip.hidden=false;
- const r=button.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
- tip.style.left=Math.max(6,r.right+w+12<innerWidth?r.right+8:r.left-w-8)+'px';
- tip.style.top=Math.max(6,Math.min(innerHeight-h-6,r.top))+'px'
-}
-function itemButton(n,compact){
- const name=n.item.name,b=el('button',compact?name.split(' ').map(w=>w[0]).join('').slice(0,3):name,'cell');
- b.classList.add(toneFor(n.item));
- b.setAttribute('aria-label',name+coord(n));
- b.onmouseenter=b.onfocus=()=>show(b,n);
- b.onmouseleave=b.onblur=hide;
- b.onclick=()=>{
-  hide();const dialog=$('card');
-  $('full').replaceChildren(describe(n));
-  const raw=el('details');raw.append(el('summary','Ключи Mods и исходные значения'));
-  for(const [name,mods] of affixGroups(n.item.properties?.affixes||[])){
-   raw.append(el('div',name,'modgroup'));
-   for(const m of mods)raw.append(el('code',hex(m.vector)+' · '+m.id+' · '+(m.values?.join(', ')||'—')))
-  }
-  $('rawmods').replaceChildren(...(raw.children.length>1?[raw]:[]));
-  $('meta').textContent=n.item.path;$('art').textContent=n.item.icon||'';
-  dialog.showModal()
- };
- return b
 }
 function layouts(rows){
  const groups=new Map(),other=new Map();

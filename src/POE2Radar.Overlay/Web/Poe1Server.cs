@@ -20,7 +20,10 @@ public sealed class Poe1Server : IDisposable
     static string ReadPage(string name)
     {
         using var reader = new StreamReader(typeof(Poe1Server).Assembly.GetManifestResourceStream(name)!);
-        return reader.ReadToEnd();
+        var content = reader.ReadToEnd();
+        return name is "Platform.html" or "Poe1Panels.html"
+            ? content.Replace("<!-- ItemCards -->", ReadPage("ItemCards.html"))
+            : content;
     }
 
     readonly HttpListener listener = new();
