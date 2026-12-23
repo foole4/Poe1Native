@@ -1,0 +1,1747 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE1 · Центр управления</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101619;color:#ebede9;font:15px/1.55 system-ui}
+main{max-width:980px;margin:auto;padding:24px}
+header,nav,.row,.tabs{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid #344045;padding-bottom:18px}
+a,small,p{color:#aab9ba}
+a{text-decoration:none}
+a:hover,#status,#save{color:#7de4cb}
+h1,h2{margin:4px 0 12px}
+h1{font:36px Georgia;margin-top:27px}
+h2{font-size:19px}
+section{border:1px solid #344045;background:#192226;border-radius:14px;padding:22px;margin-top:16px}
+label{display:block;margin-top:10px}
+input,button,select{background:#0f171a;color:inherit;font:inherit;padding:8px;border:1px solid #415259;border-radius:7px;width:100%}
+input[type=checkbox]{width:auto;accent-color:#71dec0}
+button{cursor:pointer}
+.tabs{margin-top:18px}
+.tabs button,.row button{width:auto}
+.tabs button.on,#start,#simTestStart,#fiveTestStart{background:#7de4cb;color:#102319;font-weight:700}
+kbd,header strong{color:#f2c581;letter-spacing:1px}
+kbd{border:1px solid #786346;padding:3px 9px;border-radius:6px}
+#cells,#bagCells,#mapCells,#simBagCells,#simMapCells,#simExtraCells,#fiveBagCells,#fiveMapCells,#fiveExtraCells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:12px}
+#cells button,#bagCells button,#mapCells button,#simBagCells button,#simMapCells button,#simExtraCells button,#fiveBagCells button,#fiveMapCells button,#fiveExtraCells button{aspect-ratio:1;padding:0;color:#90a5aa;font:11px/1.1 system-ui;overflow:hidden}
+#cells button[aria-pressed=true],#bagCells button[aria-pressed=true],#mapCells button[aria-pressed=true],#simBagCells button[aria-pressed=true],#simMapCells button[aria-pressed=true],#simExtraCells button[aria-pressed=true],#fiveBagCells button[aria-pressed=true],#fiveMapCells button[aria-pressed=true],#fiveExtraCells button[aria-pressed=true]{background:#70462b;color:#ffdfaf;border-color:#dfa862}
+#wanted,#keepList,#atlasList,#extraPick,#takeOrder,#simPortals,#simExplore,#simWanted,#simKeepList,#simAtlasList,#simExtraPick,#simTakeOrder,#fiveWanted,#fiveKeepList,#fiveAtlasList,#fiveExtraPick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#wanted button,#keepList button,#atlasList button,#extraPick button,#simPortals button,#simExplore button,#simWanted button,#simKeepList button,#simAtlasList button,#simExtraPick button,#fiveWanted button,#fiveKeepList button,#fiveAtlasList button,#fiveExtraPick button{width:auto}
+#simExplore,#simPortals{flex-direction:column}
+#simExplore .row,#simPortals .row{border:1px solid #344045;border-radius:8px;padding:6px 8px}
+#simExplore .row button,#simPortals .row button{width:auto}
+#takeOrder{flex-direction:column}
+#takeOrder .row{border:1px solid #344045;border-radius:8px;padding:6px 8px}
+#takeOrder .row button{width:auto}
+#extraCells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:12px}
+#extraCells button{aspect-ratio:1;padding:0;color:#90a5aa;font:11px/1.1 system-ui;overflow:hidden}
+#extraCells button[aria-pressed=true]{background:#70462b;color:#ffdfaf;border-color:#dfa862}
+#simTakeOrder{flex-direction:column}
+#simTakeOrder .row{border:1px solid #344045;border-radius:8px;padding:6px 8px}
+#simTakeOrder .row button{width:auto}
+details.step{border:1px solid #344045;border-radius:10px;padding:10px 14px;margin-top:10px;background:#141c20}
+details.step summary{cursor:pointer;font-weight:700}
+details.step[open] summary{margin-bottom:8px}
+#apply{background:#7de4cb;color:#102319;font-weight:700;width:auto;padding:10px 24px}
+progress{width:100%;accent-color:#7de4cb}
+footer{margin-top:20px}
+#status,#offsets,#data,#panels,#stats,#skillsSeen,#charStatus,#charBuffs,#charFlasks{overflow-wrap:anywhere}
+.combatKey{border:1px solid #344045;border-radius:8px;padding:8px 10px;margin-top:8px}
+.combatKey .row{align-items:flex-end}
+.combatKey label{margin-top:6px}
+.combatRarity{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.combatRarity label{margin-top:0}
+.pane{display:none}
+.pane.on{display:block}
+.unit{border-top:1px solid #344045;padding-top:14px;margin-top:14px}
+.unit:first-child{border-top:0;padding-top:0;margin-top:0}
+.hidden{display:none}
+@media(max-width:720px){main{padding:12px}section{padding:14px}}
+</style>
+<main>
+<header>
+  <strong>◆ &nbsp; POE 1 &nbsp; / &nbsp; PLATFORM</strong>
+  <nav><a href="/">Карта и маршруты</a><a href="/panels">Панели</a><a href="/plugins">Надписи</a></nav>
+</header>
+<h1 id="zone">Подключение…</h1>
+<small id="meta"></small>
+<section class="row">
+  <div><small>Диспетчер ввода</small><div id="status" role="status">Ожидание</div><small id="stats"></small><small id="skillsSeen"></small></div>
+  <span><kbd>F6</kbd> Запуск модуля · <kbd>F5</kbd> тест Simulacrum или 5way</span>
+</section>
+<div class="tabs">
+  <button type="button" data-tab="mode" class="on">Режим</button>
+  <button type="button" data-tab="plugins">Плагины</button>
+  <button type="button" data-tab="mapper">Mapper</button>
+  <button type="button" data-tab="mapRun">Запуск карты</button>
+  <button type="button" data-tab="simulacrum">Simulacrum</button>
+  <button type="button" data-tab="fiveway">5way</button>
+  <button type="button" data-tab="core">Ядро</button>
+</div>
+<form id="form">
+<section class="pane on" id="mode">
+  <h2>Состояние</h2>
+  <label>Список
+    <select id="state"></select>
+  </label>
+  <p id="modeNote">Свободный режим: вы играете, плагины срабатывают по своим клавишам.</p>
+  <div class="row" style="margin-top:16px">
+    <button type="button" id="start">Запустить</button>
+    <button type="button" id="halt">Остановить</button>
+  </div>
+  <h2 style="margin-top:22px">Персонаж</h2>
+  <p id="charStatus">Ожидание персонажа</p>
+  <p id="charBuffs"></p>
+  <p id="charFlasks"></p>
+</section>
+<section class="pane" id="plugins">
+  <div class="unit">
+    <div class="row"><h2>Очистка инвентаря</h2><kbd>F5</kbd></div>
+    <label><input type="checkbox" id="inv"> Разрешить перенос из рюкзака</label>
+    <label>Сундук<select id="stash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+    <label>Папка<input id="folder" maxlength="64" placeholder="Оставьте пустым для отдельной вкладки"></label>
+    <label>Вкладка<input id="tab" maxlength="64" placeholder="Точное название"></label>
+    <p>Защищённые ячейки <span id="count"></span></p>
+    <div id="cells"></div>
+    <p>Нажмите ячейку, чтобы защитить весь предмет, который её занимает.</p>
+  </div>
+  <div class="unit">
+    <h2>Подсветка сильных модификаций</h2>
+    <label><input type="checkbox" id="highlight"> Подсвечивать предметы в рюкзаке и сундуке</label>
+    <p>Плагин читает модификации из снимка ядра и не ходит по памяти сам.</p>
+  </div>
+  <div class="unit">
+    <h2>Воскрешение</h2>
+    <label><input type="checkbox" id="revive"> Нажимать «resurrect at checkpoint» после смерти</label>
+    <p>Нажимает кнопку после смерти, пока модуль не запущен. В запуске карты воскрешение включено само.</p>
+  </div>
+</section>
+<section class="pane" id="mapper">
+  <h2>Mapper</h2>
+  <p>Исследует зону и подбирает видимый лут. Назначьте на Q только движение. Покрытие задаётся на странице карты. ПКМ временно отдаёт управление вам.</p>
+  <progress id="progress" max="100" value="0"></progress>
+  <small id="percent"></small>
+  <details class="step" open>
+    <summary>Боевая система Mapper</summary>
+    <p>Свои кнопки и условия только для Mapper. Q всегда только движение.</p>
+    <label><input type="checkbox" id="mapperCombatEnabled" checked> Включить боевую систему</label>
+    <label>Радиус охоты, координаты<input id="mapperCombatHunt" type="number" min="10" max="400" step="1" value="65"></label>
+    <label>Радиус наведения курсора, координаты<input id="mapperCombatAim" type="number" min="8" max="400" step="1" value="65"></label>
+    <div id="mapperCombatKeys"></div>
+  </details>
+</section>
+<section class="pane" id="mapRun">
+  <h2>Запуск карты</h2>
+  <p>Очистка рюкзака, взятие предметов по очереди и открытие Map Device. Дополнительный предмет остаётся в инвентаре и в устройство не кладётся.</p>
+  <details class="step">
+    <summary>Очистка перед запуском</summary>
+    <label>Сундук очистки<select id="cleanStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+    <label>Папка очистки<select id="cleanFolderPick"><option value="">Отдельная вкладка или найти вкладку самому</option></select></label>
+    <label>Название папки очистки<input id="cleanFolder" maxlength="64" placeholder="Можно оставить пустым"></label>
+    <label>Вкладка очистки<select id="cleanTabPick"><option value="">Выберите вкладку или введите название</option></select></label>
+    <label>Название вкладки очистки<input id="cleanTab" maxlength="64" placeholder="Точное название"></label>
+    <p>Откройте рюкзак и нажмите предмет, чтобы оставить его. Каждый выбранный предмет остаётся только в одной ячейке, лишние стопки выкладываются.</p>
+    <p id="bagNote">Ожидание снимка рюкзака</p>
+    <div id="bagCells"></div>
+    <p>Исключения запуска карты <span id="keepCount"></span></p>
+    <div id="keepList"></div>
+  </details>
+  <details class="step">
+    <summary>Предметы для запуска</summary>
+    <label>Режим запуска<select id="runKind"><option value="map">Map</option><option value="simulacrum">Simulacrum</option><option value="fiveway">5way</option><option value="bossRush">Boss Rush</option></select></label>
+    <label>Сундук<select id="mapStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+    <label>Откуда брать<select id="mapSource"><option value="maps">Вкладка карт</option><option value="tab">Обычная вкладка</option></select></label>
+    <label id="mapFolderWrap">Папка<select id="mapFolderPick"><option value="">Отдельная вкладка</option></select></label>
+    <label>Вкладка<select id="mapTabPick"><option value="">Выберите вкладку или введите название</option><option value="__manual">Ввести вручную</option></select></label>
+    <label>Название вкладки<input id="mapTab" maxlength="64" placeholder="Map"></label>
+    <label id="mapSectionWrap">Раздел<select id="mapSection"><option value="">Все разделы</option></select></label>
+    <p id="mapGridNote">Ожидание снимка вкладки</p>
+    <div id="mapCells"></div>
+    <p>Предметы для запуска</p>
+    <div id="wanted"></div>
+    <label><input type="checkbox" id="extraOn"> Брать дополнительный предмет в инвентарь</label>
+    <div id="extraWrap" class="hidden">
+      <p>Этот предмет нужен в рюкзаке, в Map Device он не участвует. Берётся один экземпляр в одну ячейку.</p>
+      <label>Сундук дополнительного предмета<select id="extraStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+      <label>Папка<select id="extraFolderPick"><option value="">Отдельная вкладка</option></select></label>
+      <label>Название папки<input id="extraFolder" maxlength="64" placeholder="Можно оставить пустым"></label>
+      <label>Вкладка<select id="extraTabPick"><option value="">Выберите вкладку или введите название</option></select></label>
+      <label>Название вкладки<input id="extraTab" maxlength="64" placeholder="Точное название"></label>
+      <p id="extraGridNote">Откройте вкладку дополнительного предмета</p>
+      <div id="extraCells"></div>
+      <div id="extraPick"></div>
+    </div>
+    <p>Очередность взятия</p>
+    <div id="takeOrder"></div>
+  </details>
+  <details class="step">
+    <summary>Map Device</summary>
+    <label>Узел Map Device<input id="atlasNode" maxlength="64" placeholder="Имя узла или часть имени"></label>
+    <label><input type="checkbox" id="trackPortals" checked> Отслеживать порталы с названием карты</label>
+    <label>Количество попыток<select id="attempts"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <p>Столько порталов ждём при запуске. Первый вход тратит одну попытку. После смерти модуль воскрешает и входит в оставшийся портал. Если порталов нет или попытки кончились, карта запускается заново.</p>
+    <input type="hidden" id="portalWait" value="1">
+    <label>Ширина области клика, px<input id="atlasClickWidth" type="number" min="200" max="1900" step="10" value="1500"></label>
+    <label>Высота области клика, px<input id="atlasClickHeight" type="number" min="200" max="1000" step="10" value="780"></label>
+    <label><input type="checkbox" id="drawAtlasRadius"> Рисовать область клика на экране</label>
+    <label>Фильтр узлов<input id="atlasFilter" maxlength="64" placeholder="Начните вводить имя"></label>
+    <div id="atlasList"></div>
+    <p>Список узлов сохраняется после первого открытия Map Device.</p>
+  </details>
+  <details class="step" open>
+    <summary>Боевая система запуска карты</summary>
+    <p>Свои кнопки и условия только для модуля «Запуск карты». Q всегда только движение.</p>
+    <label><input type="checkbox" id="mapRunCombatEnabled" checked> Включить боевую систему</label>
+    <label>Радиус охоты, координаты<input id="mapRunCombatHunt" type="number" min="10" max="400" step="1" value="65"></label>
+    <label>Радиус наведения курсора, координаты<input id="mapRunCombatAim" type="number" min="8" max="400" step="1" value="65"></label>
+    <div id="mapRunCombatKeys"></div>
+  </details>
+</section>
+<section class="pane" id="simulacrum">
+  <h2>Simulacrum</h2>
+  <p>Свой запуск карты: очистка, предметы, Map Device, порталы и попытки. Узел всегда Simulacrum. Настройки хранятся в папке проекта config. Для выхода положите свиток портала дополнительным предметом.</p>
+  <details class="step" open>
+    <summary>Тест</summary>
+    <label><input type="checkbox" id="simTest"> Включить тест</label>
+    <p>F6 запускает полную цепочку Simulacrum. F5 и кнопка «Запустить тест» выполняют только отмеченные шаги. Если включить шаги начиная с Map Device, тест сразу открывает устройство, заходит в карту и проходит её. Сундук при этом не открывается.</p>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="simTestStart">Запустить тест</button>
+      <span><kbd>F5</kbd> Тест выбранных шагов</span>
+    </div>
+    <label>Шаги теста
+      <select id="simTestPick" size="5">
+        <option value="clean">Очистка перед запуском</option>
+        <option value="items">Предметы для запуска</option>
+        <option value="device">Map Device</option>
+        <option value="portals">Названия над порталами</option>
+        <option value="map">Поведение на карте</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="simTestClean" checked> Очистка перед запуском</label>
+    <label><input type="checkbox" id="simTestItems" checked> Предметы для запуска</label>
+    <label><input type="checkbox" id="simTestDevice" checked> Map Device</label>
+    <label><input type="checkbox" id="simTestPortals" checked> Названия над порталами</label>
+    <label><input type="checkbox" id="simTestMap" checked> Поведение на карте</label>
+  </details>
+  <details class="step">
+    <summary>Очистка перед запуском</summary>
+    <label>Сундук очистки<select id="simCleanStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+    <label>Папка очистки<select id="simCleanFolderPick"><option value="">Отдельная вкладка или найти вкладку самому</option></select></label>
+    <label>Название папки очистки<input id="simCleanFolder" maxlength="64" placeholder="Можно оставить пустым"></label>
+    <label>Вкладка очистки<select id="simCleanTabPick"><option value="">Выберите вкладку или введите название</option></select></label>
+    <label>Название вкладки очистки<input id="simCleanTab" maxlength="64" placeholder="Точное название"></label>
+    <p>Откройте рюкзак и нажмите предмет, чтобы оставить его. Каждый выбранный предмет остаётся только в одной ячейке, лишние стопки выкладываются.</p>
+    <p id="simBagNote">Ожидание снимка рюкзака</p>
+    <div id="simBagCells"></div>
+    <p>Исключения запуска Simulacrum <span id="simKeepCount"></span></p>
+    <div id="simKeepList"></div>
+  </details>
+  <details class="step">
+    <summary>Предметы для запуска</summary>
+    <label>Сундук<select id="simStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+    <label>Откуда брать<select id="simSource"><option value="maps">Вкладка карт</option><option value="tab">Обычная вкладка</option></select></label>
+    <label id="simFolderWrap">Папка<select id="simFolderPick"><option value="">Отдельная вкладка</option></select></label>
+    <label>Вкладка<select id="simTabPick"><option value="">Выберите вкладку или введите название</option><option value="__manual">Ввести вручную</option></select></label>
+    <label>Название вкладки<input id="simTab" maxlength="64" placeholder="Simulacrum"></label>
+    <p id="simGridNote">Ожидание снимка вкладки</p>
+    <div id="simMapCells"></div>
+    <p>Предметы для запуска</p>
+    <div id="simWanted"></div>
+    <label><input type="checkbox" id="simExtraOn"> Брать дополнительный предмет в инвентарь</label>
+    <div id="simExtraWrap" class="hidden">
+      <p>Этот предмет нужен в рюкзаке, в Map Device он не участвует. Берётся один экземпляр в одну ячейку.</p>
+      <label>Сундук дополнительного предмета<select id="simExtraStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+      <label>Папка<select id="simExtraFolderPick"><option value="">Отдельная вкладка</option></select></label>
+      <label>Название папки<input id="simExtraFolder" maxlength="64" placeholder="Можно оставить пустым"></label>
+      <label>Вкладка<select id="simExtraTabPick"><option value="">Выберите вкладку или введите название</option></select></label>
+      <label>Название вкладки<input id="simExtraTab" maxlength="64" placeholder="Точное название"></label>
+      <p id="simExtraGridNote">Откройте вкладку дополнительного предмета</p>
+      <div id="simExtraCells"></div>
+      <div id="simExtraPick"></div>
+    </div>
+    <p>Очередность взятия</p>
+    <div id="simTakeOrder"></div>
+  </details>
+  <details class="step">
+    <summary>Map Device</summary>
+    <label>Узел Map Device<input id="simAtlasNode" maxlength="64" value="Simulacrum" readonly></label>
+    <label><input type="checkbox" id="simTrackPortals" checked> Отслеживать порталы с названием карты</label>
+    <label>Количество попыток<select id="simAttempts"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <p>Столько порталов ждём при запуске. Первый вход тратит одну попытку. После смерти модуль воскрешает и входит в оставшийся портал. Если порталов нет или попытки кончились, карта запускается заново.</p>
+    <label>Ширина области клика, px<input id="simAtlasClickWidth" type="number" min="200" max="1900" step="10" value="1500"></label>
+    <label>Высота области клика, px<input id="simAtlasClickHeight" type="number" min="200" max="1000" step="10" value="780"></label>
+    <label><input type="checkbox" id="simDrawAtlasRadius"> Рисовать область клика на экране</label>
+    <label>Фильтр узлов<input id="simAtlasFilter" maxlength="64" placeholder="Начните вводить имя"></label>
+    <div id="simAtlasList"></div>
+  </details>
+  <details class="step" open>
+    <summary>Названия над порталами</summary>
+    <p>Узел всегда Simulacrum. Над порталом появляется случайная карта из списка. Модуль запоминает созданное имя и по нему ищет порталы и координаты в этом забеге.</p>
+    <label>Название карты<input id="simPortalName" maxlength="64" placeholder="Добавить название"></label>
+    <button type="button" id="simPortalAdd">Добавить название</button>
+    <div id="simPortals"></div>
+  </details>
+  <details class="step" open>
+    <summary>Поведение на карте</summary>
+    <p>Текущие координаты персонажа: <span id="simGrid">—</span></p>
+    <p>У каждой карты свой лайаут, но вариант генерации одной карты всегда один. Выберите карту и запишите её точки.</p>
+    <label>Карта<select id="simLayoutMap"></select></label>
+    <div class="row"><span>НПС запуска волны: <span id="simNpcText">не указано</span></span><span><button type="button" id="simNpcAdd">Добавить координату</button> <button type="button" id="simNpcDel">Удалить координату</button></span></div>
+    <div class="row"><span>Лут: <span id="simLootText">не указано</span></span><span><button type="button" id="simLootAdd">Добавить координату</button> <button type="button" id="simLootDel">Удалить координату</button></span></div>
+    <p>Цепочка исследования</p>
+    <button type="button" id="simExploreAdd">Добавить координату</button>
+    <div id="simExplore"></div>
+    <label>Ожидание лута, сек<input id="simLootWait" type="number" min="1" max="120" step="1" value="8"></label>
+    <label>Скорость подбора лута, сек<input id="simLootPickup" type="number" min="0.1" max="3" step="0.1" value="0.3"></label>
+    <label><input type="checkbox" id="simFourteen"> Проходить 14 волн</label>
+    <p>Если включено, модуль запускает волну 15/15 и выходит с карты клавишей 8 через портал Undercity Hideout. Если выключено, после запуска 15/15 модуль ждёт текст Altar of Lies, собирает лут, ставит портал клавишей 8 и входит в него.</p>
+  </details>
+  <details class="step" open>
+    <summary>Боевая система Simulacrum</summary>
+    <p>Свои кнопки и условия только для Simulacrum. Q всегда только движение. Пока на карте есть монстр в радиусе охоты, модуль подходит к нему, держит курсор на цели и жмёт назначенные кнопки. Приоритет убийства: Unique, Rare, Magic, Normal. Волна продолжается, пока живы монстры: исследование, убийство, снова исследование.</p>
+    <label><input type="checkbox" id="simCombatEnabled" checked> Включить боевую систему</label>
+    <label>Радиус охоты, координаты<input id="simCombatHunt" type="number" min="10" max="400" step="1" value="65"></label>
+    <label>Радиус наведения курсора, координаты<input id="simCombatAim" type="number" min="8" max="400" step="1" value="65"></label>
+    <div id="simCombatKeys"></div>
+  </details>
+</section>
+<section class="pane" id="fiveway">
+  <h2>5way</h2>
+  <p>Свой запуск Domain of Timeless Conflict: очистка, предметы, Map Device и прохождение волн. Узел всегда Domain of Timeless Conflict. Надпись над порталом та же. Настройки хранятся в папке проекта config. Для выхода положите Portal Scroll дополнительным предметом.</p>
+  <details class="step" open>
+    <summary>Тест</summary>
+    <label><input type="checkbox" id="fiveTest"> Включить тест</label>
+    <p>F6 запускает полную цепочку 5way. F5 и кнопка «Запустить тест» выполняют только отмеченные шаги. Если включить шаги начиная с Map Device, тест сразу открывает устройство, заходит в карту и идёт по точкам.</p>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="fiveTestStart">Запустить тест</button>
+      <span><kbd>F5</kbd> Тест выбранных шагов</span>
+    </div>
+    <label><input type="checkbox" id="fiveTestClean" checked> Очистка перед запуском</label>
+    <label><input type="checkbox" id="fiveTestItems" checked> Предметы для запуска</label>
+    <label><input type="checkbox" id="fiveTestDevice" checked> Map Device</label>
+    <label><input type="checkbox" id="fiveTestPortals" checked> Вход в портал</label>
+    <label><input type="checkbox" id="fiveTestMap" checked> Поведение на карте</label>
+  </details>
+  <details class="step">
+    <summary>Очистка перед запуском</summary>
+    <label>Сундук очистки<select id="fiveCleanStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+    <label>Папка очистки<select id="fiveCleanFolderPick"><option value="">Отдельная вкладка или найти вкладку самому</option></select></label>
+    <label>Название папки очистки<input id="fiveCleanFolder" maxlength="64" placeholder="Можно оставить пустым"></label>
+    <label>Вкладка очистки<select id="fiveCleanTabPick"><option value="">Выберите вкладку или введите название</option></select></label>
+    <label>Название вкладки очистки<input id="fiveCleanTab" maxlength="64" placeholder="Точное название"></label>
+    <p>Откройте рюкзак и нажмите предмет, чтобы оставить его. Каждый выбранный предмет остаётся только в одной ячейке, лишние стопки выкладываются.</p>
+    <p id="fiveBagNote">Ожидание снимка рюкзака</p>
+    <div id="fiveBagCells"></div>
+    <p>Исключения запуска 5way <span id="fiveKeepCount"></span></p>
+    <div id="fiveKeepList"></div>
+  </details>
+  <details class="step">
+    <summary>Предметы для запуска</summary>
+    <label>Сундук<select id="fiveStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+    <label>Папка<select id="fiveFolderPick"><option value="">Отдельная вкладка</option></select></label>
+    <label>Название папки<input id="fiveFolder" maxlength="64" placeholder="Можно оставить пустым"></label>
+    <label>Вкладка<select id="fiveTabPick"><option value="">Выберите вкладку или введите название</option><option value="__manual">Ввести вручную</option></select></label>
+    <label>Название вкладки<input id="fiveTab" maxlength="64" placeholder="Вкладка эмблем"></label>
+    <p id="fiveGridNote">Ожидание снимка вкладки</p>
+    <div id="fiveMapCells"></div>
+    <p>Предметы для запуска · до 5 типов</p>
+    <div id="fiveWanted"></div>
+    <label>Сколько предметов взять<select id="fiveTakeCount"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+    <p>Модуль берёт по одному предмету каждого выбранного типа. Если указано меньше 5, типы выбираются случайно среди доступных. Если указано 5, берутся все типы по одному.</p>
+    <label><input type="checkbox" id="fiveExtraOn" checked> Брать дополнительный предмет в инвентарь</label>
+    <div id="fiveExtraWrap">
+      <p>Portal Scroll нужен в рюкзаке и в Map Device не кладётся. Берётся один экземпляр в одну ячейку.</p>
+      <label>Сундук дополнительного предмета<select id="fiveExtraStash"><option value="Stash">Личный</option><option value="Guild Stash">Гильдейский</option></select></label>
+      <label>Папка<select id="fiveExtraFolderPick"><option value="">Отдельная вкладка</option></select></label>
+      <label>Название папки<input id="fiveExtraFolder" maxlength="64" placeholder="Можно оставить пустым"></label>
+      <label>Вкладка<select id="fiveExtraTabPick"><option value="">Выберите вкладку или введите название</option></select></label>
+      <label>Название вкладки<input id="fiveExtraTab" maxlength="64" placeholder="Точное название"></label>
+      <p id="fiveExtraGridNote">Откройте вкладку дополнительного предмета</p>
+      <div id="fiveExtraCells"></div>
+      <div id="fiveExtraPick"></div>
+    </div>
+  </details>
+  <details class="step">
+    <summary>Map Device</summary>
+    <label>Узел Map Device<input id="fiveAtlasNode" maxlength="64" value="Domain of Timeless Conflict" readonly></label>
+    <label><input type="checkbox" id="fiveTrackPortals" checked> Отслеживать порталы Domain of Timeless Conflict</label>
+    <label>Количество попыток<select id="fiveAttempts"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <p>Столько порталов ждём при запуске. Первый вход тратит одну попытку. После смерти модуль воскрешает и входит в оставшийся портал. Если порталов нет или попытки кончились, карта запускается заново.</p>
+    <label>Ширина области клика, px<input id="fiveAtlasClickWidth" type="number" min="200" max="1900" step="10" value="1500"></label>
+    <label>Высота области клика, px<input id="fiveAtlasClickHeight" type="number" min="200" max="1000" step="10" value="780"></label>
+    <label><input type="checkbox" id="fiveDrawAtlasRadius"> Рисовать область клика на экране</label>
+    <label>Фильтр узлов<input id="fiveAtlasFilter" maxlength="64" placeholder="Начните вводить имя"></label>
+    <div id="fiveAtlasList"></div>
+  </details>
+  <details class="step" open>
+    <summary>Поведение на карте</summary>
+    <p>Текущие координаты персонажа: <span id="fiveGrid">—</span></p>
+    <p>Базовые координаты обелиска. Когда модуль видит объект LegionEndlessInitiator, он берёт живые координаты этой карты.</p>
+    <label>База X обелиска<input id="fiveObeliskX" type="number" step="0.1" value="678.5"></label>
+    <label>База Y обелиска<input id="fiveObeliskY" type="number" step="0.1" value="678.5"></label>
+    <div class="row"><span>База: <span id="fiveObeliskText">678.5 / 678.5</span></span><span><button type="button" id="fiveObeliskAdd">Записать текущие координаты</button></span></div>
+    <details class="step" open>
+      <summary>Прохождение волн</summary>
+      <p>Персонаж держится в кольце вокруг обелиска, ждёт старт волны, выходит из круга и возвращается. После таймера 00:00 и состояния обелиска 5 цикл останавливается.</p>
+      <label>Способ фарма<select id="fiveWaveMethod"><option value="blink">Блинк: выйти и вернуться</option><option value="walk">Пешком: выйти и зайти</option></select></label>
+      <p id="fiveWaveBlinkNote">Для блинка в боевой системе 5way должна быть назначена способность Blink.</p>
+      <label>Радиус круга, координаты<input id="fiveWaveRadius" type="number" min="40" max="90" step="1" value="60"></label>
+      <label>Отступ от края, координаты<input id="fiveWaveEdge" type="number" min="1" max="20" step="1" value="5"></label>
+      <label>Полоса стояния, координаты<input id="fiveWaveBand" type="number" min="5" max="40" step="1" value="20"></label>
+      <label>Отступ от центра, координаты<input id="fiveWaveCenter" type="number" min="2" max="30" step="1" value="10"></label>
+      <label>Выход за край, координаты<input id="fiveWaveLeave" type="number" min="3" max="25" step="1" value="10"></label>
+      <label>Повтор блинка наружу<input id="fiveWaveLeaveLimit" type="number" min="1" max="6" step="1" value="2"></label>
+    </details>
+    <details class="step" open>
+      <summary>Лут и портал</summary>
+      <p>После конца таймера модуль бежит к обелиску, ждёт появление лута и поднимает его в радиусе 20. Когда ожидание кончилось и рядом нет лута, идёт к порталу и нажимает Undercity Hideout.</p>
+      <label>Ожидание появления лута, сек<input id="fiveLootWait" type="number" min="1" max="120" step="1" value="8"></label>
+      <label>Скорость подбора лута, сек<input id="fiveLootPickup" type="number" min="0.1" max="3" step="0.1" value="0.3"></label>
+      <label>Портал X<input id="fivePortalX" type="number" step="0.1" placeholder="Координата портала"></label>
+      <label>Портал Y<input id="fivePortalY" type="number" step="0.1" placeholder="Координата портала"></label>
+      <div class="row"><span>Портал: <span id="fivePortalText">не указано</span></span><span><button type="button" id="fivePortalAdd">Записать текущие координаты</button> <button type="button" id="fivePortalDel">Удалить координату</button></span></div>
+    </details>
+  </details>
+  <details class="step" open>
+    <summary>Боевая система 5way</summary>
+    <p>Свои кнопки и условия только для 5way. Q всегда только движение. Если фарм волн идёт блинком, назначьте одной кнопке роль Blink.</p>
+    <label><input type="checkbox" id="fiveCombatEnabled" checked> Включить боевую систему</label>
+    <label>Радиус охоты, координаты<input id="fiveCombatHunt" type="number" min="10" max="400" step="1" value="65"></label>
+    <label>Радиус наведения курсора, координаты<input id="fiveCombatAim" type="number" min="8" max="400" step="1" value="65"></label>
+    <div id="fiveCombatKeys"></div>
+  </details>
+</section>
+<section class="pane" id="core">
+  <h2>Состояние ядра</h2>
+  <div id="data"></div>
+  <p id="panels"></p>
+  <p id="offsets"></p>
+  <p>Плагины и модули берут готовые снимки. Оффсеты обновляются в одном месте: после патча запустите tools/OffsetDoctor/run.bat.</p>
+  <p>Для разбора памяти запустите run-devtree.ps1. Инспектор откроется на http://localhost:7778 и может сохранить дамп в папку tmp.</p>
+</section>
+<footer class="row"><span id="save" role="status">Настройки сохраняются автоматически</span><button id="apply" type="submit" disabled>Сохранить настройки</button></footer>
+</form>
+<p>Свободный режим оставляет горячие клавиши плагинов. Выберите модуль и нажмите F6 в активном окне игры: выполнится полная цепочка. Тест Simulacrum или 5way запускается кнопкой «Запустить тест» или F5 и делает только отмеченные шаги. Кнопка «Запустить» на этой странице ставит модуль в ожидание: работа начнётся, когда окно игры станет активным. Alt+Tab ставит паузу и не останавливает сценарий. Остановка — повторное F6 или F5. Автоматизация может нарушать правила игры.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),wanted=new Set(),keepItems=new Set(),locked=new Set();
+const emptyProfile=()=>({stash:'Guild Stash',source:'maps',folder:'',tab:'',section:'',items:[],extraOn:false,extraStash:'Guild Stash',extraFolder:'',extraTab:'',extraItem:'',takeOrder:[]});
+const profiles={
+  map:emptyProfile(),
+  simulacrum:{...emptyProfile(),source:'tab'},
+  fiveway:{...emptyProfile(),source:'tab',extraOn:true,extraItem:'Portal Scroll'},
+  bossRush:emptyProfile()
+};
+let extraItem='', takeOrder=[];
+const combatKeyNames=['Q','W','E','R','T'];
+const combatRoles=[['none','Нет'],['blink','Blink'],['mark','Mark'],['dps','DPS Skill'],['aura','Aura Skill']];
+function defaultCombatKeys(){
+  return [
+    {key:'Q',role:'move',radius:0,normal:true,magic:true,rare:true,unique:true,hold:false,intervalEnabled:false,intervalMs:320,buff:''},
+    {key:'W',role:'dps',radius:100,normal:true,magic:true,rare:true,unique:true,hold:true,intervalEnabled:false,intervalMs:320,buff:''},
+    {key:'E',role:'mark',radius:50,normal:false,magic:false,rare:false,unique:true,hold:false,intervalEnabled:false,intervalMs:550,buff:''},
+    {key:'R',role:'aura',radius:100,normal:true,magic:true,rare:true,unique:true,hold:false,intervalEnabled:false,intervalMs:2500,buff:''},
+    {key:'T',role:'blink',radius:0,normal:true,magic:true,rare:true,unique:true,hold:false,intervalEnabled:false,intervalMs:800,buff:''}
+  ];
+}
+const combatUi={
+  mapper:{enabled:'mapperCombatEnabled',hunt:'mapperCombatHunt',aim:'mapperCombatAim',keys:'mapperCombatKeys'},
+  mapRun:{enabled:'mapRunCombatEnabled',hunt:'mapRunCombatHunt',aim:'mapRunCombatAim',keys:'mapRunCombatKeys'},
+  simulacrum:{enabled:'simCombatEnabled',hunt:'simCombatHunt',aim:'simCombatAim',keys:'simCombatKeys'},
+  fiveway:{enabled:'fiveCombatEnabled',hunt:'fiveCombatHunt',aim:'fiveCombatAim',keys:'fiveCombatKeys'}
+};
+const flaskRoles=[['none','Нет'],['life','Здоровье'],['mana','Мана'],['utilityNear','Утилити · нет баффа и есть монстры'],['utilityClear','Утилити · нет баффа и нет монстров'],['interval','Интервал']];
+function flaskRole(role){ return role==='utility'?'utilityNear':(flaskRoles.some(([id])=>id===role)?role:'none'); }
+function defaultFlasks(){
+  return [
+    {key:'1',role:'life',percent:50,buff:'',radius:65,intervalMs:2500},
+    {key:'2',role:'mana',percent:40,buff:'',radius:65,intervalMs:2500},
+    {key:'3',role:'utilityNear',percent:0,buff:'',radius:65,intervalMs:2500},
+    {key:'4',role:'none',percent:0,buff:'',radius:65,intervalMs:2500},
+    {key:'5',role:'none',percent:0,buff:'',radius:65,intervalMs:2500}
+  ];
+}
+const combatState={mapper:defaultCombatKeys(),mapRun:defaultCombatKeys(),simulacrum:defaultCombatKeys(),fiveway:defaultCombatKeys()};
+const flaskState={mapper:defaultFlasks(),mapRun:defaultFlasks(),simulacrum:defaultFlasks(),fiveway:defaultFlasks()};
+let liveBuffs=[], liveBuffKey='', liveBuffStatus='';
+function buffLabel(b){
+  if(!b||!b.name) return '';
+  return b.name+(b.charges!=null?' · '+b.charges:'')+(b.seconds!=null?' · '+Number(b.seconds).toFixed(1)+' с':'');
+}
+function fillAuraSelect(sel, selected){
+  const names=liveBuffs.map(b=>b.name).filter(Boolean);
+  const optional=sel.dataset.optional==='1';
+  sel.replaceChildren();
+  const empty=document.createElement('option');
+  empty.value='';
+  empty.textContent=optional
+    ?(names.length?'Бафф не обязателен':'Бафф не обязателен · список пуст')
+    :(names.length?'Выберите бафф ауры':'Включите ауру в игре · список баффов пуст');
+  sel.append(empty);
+  if(selected && !names.some(n=>n.toLowerCase()===selected.toLowerCase())){
+    const keep=document.createElement('option'); keep.value=selected; keep.textContent=selected+' · сейчас нет на персонаже';
+    sel.append(keep);
+  }
+  liveBuffs.forEach(b=>{
+    if(!b||!b.name) return;
+    const o=document.createElement('option'); o.value=b.name; o.textContent=buffLabel(b); sel.append(o);
+  });
+  sel.value=selected||'';
+}
+function refreshAuraSelects(){
+  document.querySelectorAll('select[data-aura]').forEach(sel=>{
+    const selected=sel.value;
+    fillAuraSelect(sel, selected);
+  });
+}
+function paintCombat(module){
+  const ui=combatUi[module], box=$(ui.keys); if(!box) return;
+  const combatKeys=combatState[module];
+  box.replaceChildren();
+  combatKeys.forEach((item,i)=>{
+    const row=document.createElement('div'); row.className='combatKey';
+    const title=document.createElement('strong'); title.textContent=item.key==='Q'?'Q · Move only':item.key;
+    row.append(title);
+    if(item.key!=='Q'){
+      const role=document.createElement('label'); role.textContent='Назначение';
+      const sel=document.createElement('select');
+      combatRoles.forEach(([id,name])=>{ const o=document.createElement('option'); o.value=id; o.textContent=name; sel.append(o); });
+      sel.value=combatRoles.some(([id])=>id===item.role)?item.role:'none';
+      sel.onchange=()=>{ combatState[module][i].role=sel.value; paintCombat(module); };
+      role.append(sel); row.append(role);
+      if(item.role==='blink'){
+        const note=document.createElement('p');
+        note.textContent=module==='fiveway'&&$('fiveWaveMethod')&&$('fiveWaveMethod').value==='blink'
+          ?'Blink используется для выхода из круга, возврата и если персонаж застрял.'
+          :'Blink нажимается, если персонаж застрял и не может пройти.';
+        row.append(note);
+        const interval=document.createElement('label');
+        const boxi=document.createElement('input'); boxi.type='checkbox'; boxi.checked=!!item.intervalEnabled;
+        boxi.onchange=()=>{ combatState[module][i].intervalEnabled=boxi.checked; paintCombat(module); };
+        interval.append(boxi,' Задать интервал'); row.append(interval);
+        if(item.intervalEnabled){
+          const wait=document.createElement('label'); wait.textContent='Интервал нажатия, мс';
+          const input=document.createElement('input'); input.type='number'; input.min='50'; input.max='10000'; input.step='10';
+          input.value=String(item.intervalMs>=50&&item.intervalMs<=10000?item.intervalMs:800);
+          input.onchange=()=>{ combatState[module][i].intervalMs=Math.min(10000,Math.max(50,Number(input.value)||800)); };
+          wait.append(input); row.append(wait);
+        }
+      }else if(item.role!=='none'){
+        const radius=document.createElement('label'); radius.textContent='Радиус условия, координаты';
+        const input=document.createElement('input'); input.type='number'; input.min='8'; input.max='400'; input.step='1'; input.value=String(item.radius||100);
+        input.onchange=()=>{ combatState[module][i].radius=Math.min(400,Math.max(8,Number(input.value)||100)); };
+        radius.append(input); row.append(radius);
+        const rar=document.createElement('div'); rar.className='combatRarity';
+        [['normal','Normal'],['magic','Magic'],['rare','Rare'],['unique','Unique']].forEach(([id,name])=>{
+          const lab=document.createElement('label');
+          const boxc=document.createElement('input'); boxc.type='checkbox'; boxc.checked=!!item[id];
+          boxc.onchange=()=>{ combatState[module][i][id]=boxc.checked; };
+          lab.append(boxc,' '+name); rar.append(lab);
+        });
+        row.append(rar);
+        if(item.role==='dps'){
+          const hold=document.createElement('label');
+          const boxh=document.createElement('input'); boxh.type='checkbox'; boxh.checked=!!item.hold;
+          boxh.onchange=()=>{ combatState[module][i].hold=boxh.checked; paintCombat(module); };
+          hold.append(boxh,' Зажимать кнопку'); row.append(hold);
+        }
+        if(!(item.role==='dps'&&item.hold)){
+          const interval=document.createElement('label');
+          const boxi=document.createElement('input'); boxi.type='checkbox'; boxi.checked=!!item.intervalEnabled;
+          boxi.onchange=()=>{ combatState[module][i].intervalEnabled=boxi.checked; paintCombat(module); };
+          interval.append(boxi,' Задать интервал'); row.append(interval);
+          if(item.intervalEnabled){
+            const wait=document.createElement('label'); wait.textContent='Интервал нажатия, мс';
+            const input=document.createElement('input'); input.type='number'; input.min='50'; input.max='10000'; input.step='10';
+            input.value=String(item.intervalMs>=50&&item.intervalMs<=10000?item.intervalMs:320);
+            input.onchange=()=>{ combatState[module][i].intervalMs=Math.min(10000,Math.max(50,Number(input.value)||320)); };
+            wait.append(input); row.append(wait);
+          }
+        }
+        if(item.role==='mark'){
+          const note=document.createElement('p'); note.textContent='Mark нажимается по цели и не зажимается.';
+          row.append(note);
+        }
+        if(item.role==='aura'){
+          const buff=document.createElement('label'); buff.textContent='Бафф ауры на персонаже';
+          const selb=document.createElement('select'); selb.dataset.aura=module+':'+i;
+          fillAuraSelect(selb, item.buff||'');
+          selb.onchange=()=>{ combatState[module][i].buff=selb.value.trim(); };
+          buff.append(selb); row.append(buff);
+          const note=document.createElement('p');
+          note.textContent=(liveBuffStatus?liveBuffStatus+' · ':'')+'Сначала включите ауру в игре, затем выберите появившийся бафф. Если этот бафф пропадёт, модуль снова нажмёт кнопку.';
+          row.append(note);
+        }
+      }
+    }else{
+      const note=document.createElement('p'); note.textContent='Q используется только для движения.';
+      row.append(note);
+    }
+    box.append(row);
+  });
+  flaskState[module].forEach((item,i)=>{
+    const row=document.createElement('div'); row.className='combatKey';
+    const title=document.createElement('strong'); title.textContent='Фласка '+item.key;
+    row.append(title);
+    const role=document.createElement('label'); role.textContent='Назначение';
+    const sel=document.createElement('select');
+    flaskRoles.forEach(([id,name])=>{ const o=document.createElement('option'); o.value=id; o.textContent=name; sel.append(o); });
+    sel.value=flaskRole(item.role);
+    sel.onchange=()=>{ flaskState[module][i].role=sel.value; paintCombat(module); };
+    role.append(sel); row.append(role);
+    if(item.role==='life'||item.role==='mana'){
+      const pct=document.createElement('label'); pct.textContent=item.role==='life'?'Жать при здоровье ниже, %':'Жать при мане ниже, %';
+      const input=document.createElement('input'); input.type='number'; input.min='1'; input.max='99'; input.step='1'; input.value=String(item.percent||(item.role==='life'?50:40));
+      input.onchange=()=>{ flaskState[module][i].percent=Math.min(99,Math.max(1,Number(input.value)||50)); };
+      pct.append(input); row.append(pct);
+    }
+    if(item.role==='utilityNear'||item.role==='utilityClear'||item.role==='utility'){
+      const buff=document.createElement('label'); buff.textContent='Бафф фласки';
+      const selb=document.createElement('select'); selb.dataset.aura=module+':flask:'+i; selb.dataset.optional='1';
+      fillAuraSelect(selb, item.buff||'');
+      selb.onchange=()=>{ flaskState[module][i].buff=selb.value.trim(); };
+      buff.append(selb); row.append(buff);
+      const rad=document.createElement('label'); rad.textContent='Радиус проверки монстров';
+      const input=document.createElement('input'); input.type='number'; input.min='8'; input.max='400'; input.step='1'; input.value=String(item.radius>=8&&item.radius<=400?item.radius:65);
+      input.onchange=()=>{ flaskState[module][i].radius=Math.min(400,Math.max(8,Number(input.value)||65)); };
+      rad.append(input); row.append(rad);
+      const note=document.createElement('p');
+      note.textContent=item.role==='utilityClear'
+        ?'Фласка нажимается, если в указанном радиусе нет живых монстров. Бафф можно не выбирать: тогда проверяются только монстры. Если бафф выбран, фласка жмётся только когда этого баффа нет.'
+        :'Фласка нажимается, если в указанном радиусе есть любой живой монстр. Бафф можно не выбирать: тогда проверяются только монстры. Если бафф выбран, фласка жмётся только когда этого баффа нет.';
+      row.append(note);
+    }
+    if(item.role==='interval'){
+      const wait=document.createElement('label'); wait.textContent='Интервал нажатия, мс';
+      const input=document.createElement('input'); input.type='number'; input.min='200'; input.max='60000'; input.step='50';
+      input.value=String(item.intervalMs>=200&&item.intervalMs<=60000?item.intervalMs:2500);
+      input.onchange=()=>{ flaskState[module][i].intervalMs=Math.min(60000,Math.max(200,Number(input.value)||2500)); };
+      wait.append(input); row.append(wait);
+      const note=document.createElement('p');
+      note.textContent='Фласка нажимается по заданному интервалу, пока есть заряды.';
+      row.append(note);
+    }
+    box.append(row);
+  });
+}
+function paintAllCombat(){ Object.keys(combatUi).forEach(paintCombat); }
+function packCombatKeys(module){
+  return combatState[module].map(k=>({
+    key:k.key,role:k.key==='Q'?'move':k.role,radius:k.key==='Q'||k.role==='blink'||k.role==='none'?0:Math.min(400,Math.max(8,Number(k.radius)||100)),
+    normal:!!k.normal,magic:!!k.magic,rare:!!k.rare,unique:!!k.unique,hold:k.role==='dps'&&!!k.hold,
+    intervalEnabled:!(k.role==='dps'&&k.hold)&&!!k.intervalEnabled,
+    intervalMs:Math.min(10000,Math.max(50,Number(k.intervalMs)||320)),
+    buff:(k.buff||'').trim()
+  }));
+}
+function packCombat(module){
+  const ui=combatUi[module];
+  return {
+    enabled:$(ui.enabled).checked,
+    huntRadius:Math.min(400,Math.max(10,Number($(ui.hunt).value)||65)),
+    aimRadius:Math.min(400,Math.max(8,Number($(ui.aim).value)||65)),
+    keys:packCombatKeys(module),
+    flasks:flaskState[module].map(f=>({
+      key:f.key,role:flaskRole(f.role),
+      percent:f.role==='life'||f.role==='mana'?Math.min(99,Math.max(1,Number(f.percent)||50)):0,
+      buff:(f.buff||'').trim(),
+      radius:Math.min(400,Math.max(8,Number(f.radius)||65)),
+      intervalMs:Math.min(60000,Math.max(200,Number(f.intervalMs)||2500))
+    }))
+  };
+}
+function readCombatKeys(list){
+  const next=defaultCombatKeys();
+  (list||[]).forEach(item=>{
+    const i=next.findIndex(k=>k.key===item.key);
+    if(i<0) return;
+    next[i]={...next[i],...item,key:next[i].key,role:next[i].key==='Q'?'move':(item.role||next[i].role),
+      intervalEnabled:!!item.intervalEnabled,intervalMs:item.intervalMs>=50&&item.intervalMs<=10000?item.intervalMs:next[i].intervalMs};
+  });
+  return next;
+}
+function readFlasks(list){
+  const next=defaultFlasks();
+  (list||[]).forEach(item=>{
+    const i=next.findIndex(k=>k.key===item.key);
+    if(i<0) return;
+    next[i]={...next[i],...item,key:next[i].key,role:flaskRole(item.role),radius:item.radius>=8&&item.radius<=400?item.radius:65,
+      intervalMs:item.intervalMs>=200&&item.intervalMs<=60000?item.intervalMs:2500};
+  });
+  return next;
+}
+function loadCombat(module, profile, legacy){
+  const ui=combatUi[module], src=profile||legacy||{};
+  $(ui.enabled).checked=src.enabled!==false && src.combatEnabled!==false;
+  const hunt=src.huntRadius??src.combatHuntRadius, aim=src.aimRadius??src.combatAimRadius;
+  $(ui.hunt).value=String(hunt>=10&&hunt<=400?hunt:65);
+  $(ui.aim).value=String(aim>=8&&aim<=400?aim:65);
+  combatState[module]=readCombatKeys(src.keys||src.combatKeys);
+  flaskState[module]=readFlasks(src.flasks);
+  paintCombat(module);
+}
+let loaded=false,offline=false,dirty=false,saveTimer=0,saving=Promise.resolve(),units=[],atlasNames=[],runKind='map';
+const defaultSimPortals=['The Syndrome Encampment','The Bridge Encampment','The Bridge Enraptured','Oriath Delusion',"Lunacy's Watch",'Hysteriagate'];
+let simPortals=[...defaultSimPortals], simLayouts={}, lastGrid=null;
+const simWanted=new Set(), simKeepItems=new Set();
+let simExtraItem='', simTakeOrder=[];
+function fmtPoint(p){return p?Number(p.x).toFixed(1)+' / '+Number(p.y).toFixed(1):'не указано'}
+function layoutOf(name){
+  if(!simLayouts[name]) simLayouts[name]={npc:null,loot:null,explore:[]};
+  return simLayouts[name];
+}
+function currentLayout(){ return layoutOf($('simLayoutMap').value||simPortals[0]||''); }
+function packLayouts(){
+  return simPortals.map(name=>{
+    const m=layoutOf(name);
+    return {name,npc:m.npc,loot:m.loot,explore:[...(m.explore||[])]};
+  });
+}
+function currentSimProfile(){
+  syncSimTakeOrder();
+  return {stash:$('simStash').value,source:$('simSource').value,folder:$('simSource').value==='tab'?$('simFolderPick').value:'',tab:$('simTab').value.trim(),section:'',items:[...simWanted],
+    extraOn:$('simExtraOn').checked,extraStash:$('simExtraStash').value,extraFolder:$('simExtraFolder').value.trim(),extraTab:$('simExtraTab').value.trim(),extraItem:simExtraItem,takeOrder:[...simTakeOrder]};
+}
+function storeSimProfile(){ profiles.simulacrum=currentSimProfile(); }
+function applySimProfile(){
+  const p=profiles.simulacrum||{...emptyProfile(),source:'tab'};
+  $('simStash').value=p.stash==='Stash'?'Stash':'Guild Stash';
+  $('simSource').value=p.source==='tab'?'tab':'maps';
+  $('simTab').value=p.tab||'';
+  simWanted.clear(); (p.items||[]).forEach(n=>simWanted.add(n));
+  $('simExtraOn').checked=!!p.extraOn;
+  $('simExtraStash').value=p.extraStash==='Stash'?'Stash':'Guild Stash';
+  $('simExtraFolder').value=p.extraFolder||'';
+  $('simExtraTab').value=p.extraTab||'';
+  simExtraItem=p.extraItem||'';
+  simTakeOrder=[...(p.takeOrder||[])];
+  if(p.folder) $('simFolderPick').value=p.folder; else $('simFolderPick').value='';
+  toggleSimLaunchFields();
+  paintSimWanted(); paintSimExtraPick(); paintSimTakeOrder();
+}
+function toggleSimLaunchFields(){
+  $('simFolderWrap').classList.toggle('hidden',$('simSource').value==='maps');
+  $('simExtraWrap').classList.toggle('hidden',!$('simExtraOn').checked);
+}
+function simTakeNames(){
+  const names=[...simWanted];
+  if($('simExtraOn').checked && simExtraItem) names.push(simExtraItem);
+  return names;
+}
+function syncSimTakeOrder(){
+  const names=simTakeNames();
+  simTakeOrder=simTakeOrder.filter(n=>names.includes(n));
+  names.forEach(n=>{ if(!simTakeOrder.includes(n)) simTakeOrder.push(n); });
+}
+function paintSimWanted(){
+  const box=$('simWanted'); box.replaceChildren();
+  [...simWanted].forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name+' ×';
+    b.onclick=()=>{simWanted.delete(name);paintSimWanted();paintSimTakeOrder();paintMaps();};
+    box.append(b);
+  });
+  if(!simWanted.size) box.textContent='Список пуст';
+}
+function paintSimKeep(){
+  const box=$('simKeepList'); box.replaceChildren();
+  [...simKeepItems].forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name+' ×';
+    b.onclick=()=>{simKeepItems.delete(name);paintSimKeep();paintMaps();};
+    box.append(b);
+  });
+  $('simKeepCount').textContent=simKeepItems.size+' / 32';
+  if(!simKeepItems.size) box.textContent='Список пуст';
+}
+function paintSimExtraPick(){
+  const box=$('simExtraPick'); box.replaceChildren();
+  if(!simExtraItem){ box.textContent='Предмет не выбран'; return; }
+  const b=document.createElement('button'); b.type='button'; b.textContent=simExtraItem+' ×';
+  b.onclick=()=>{ simExtraItem=''; paintSimExtraPick(); paintSimTakeOrder(); paintMaps(); };
+  box.append(b);
+}
+function paintSimTakeOrder(){
+  syncSimTakeOrder();
+  const box=$('simTakeOrder'); box.replaceChildren();
+  if(!simTakeOrder.length){ box.textContent='Сначала выберите предметы'; return; }
+  simTakeOrder.forEach((name,i)=>{
+    const row=document.createElement('div'); row.className='row';
+    const label=document.createElement('span');
+    label.textContent=(i+1)+'. '+name+($('simExtraOn').checked && name===simExtraItem?' · только в инвентарь':'');
+    const up=document.createElement('button'); up.type='button'; up.textContent='Выше';
+    up.disabled=i===0; up.onclick=()=>{ [simTakeOrder[i-1],simTakeOrder[i]]=[simTakeOrder[i],simTakeOrder[i-1]]; paintSimTakeOrder(); storeSimProfile(); };
+    const down=document.createElement('button'); down.type='button'; down.textContent='Ниже';
+    down.disabled=i===simTakeOrder.length-1; down.onclick=()=>{ [simTakeOrder[i+1],simTakeOrder[i]]=[simTakeOrder[i],simTakeOrder[i+1]]; paintSimTakeOrder(); storeSimProfile(); };
+    row.append(label,up,down); box.append(row);
+  });
+}
+function paintSim(){
+  $('simGrid').textContent=lastGrid?fmtPoint(lastGrid):'—';
+  const mapSel=$('simLayoutMap');
+  const current=mapSel.value;
+  mapSel.replaceChildren();
+  simPortals.forEach(name=>mapSel.append(new Option(name,name)));
+  if(simPortals.includes(current)) mapSel.value=current;
+  else if(simPortals[0]) mapSel.value=simPortals[0];
+  const layout=simPortals.length?currentLayout():{npc:null,loot:null,explore:[]};
+  $('simNpcText').textContent=fmtPoint(layout.npc);
+  $('simLootText').textContent=fmtPoint(layout.loot);
+  const portals=$('simPortals'); portals.replaceChildren();
+  simPortals.forEach((name,i)=>{
+    const row=document.createElement('div'); row.className='row';
+    const label=document.createElement('span'); label.textContent=name;
+    const del=document.createElement('button'); del.type='button'; del.textContent='Удалить';
+    del.onclick=()=>{simPortals.splice(i,1); delete simLayouts[name]; paintSim()};
+    row.append(label,del); portals.append(row);
+  });
+  if(!simPortals.length) portals.textContent='Список пуст';
+  const explore=$('simExplore'); explore.replaceChildren();
+  (layout.explore||[]).forEach((p,i)=>{
+    const row=document.createElement('div'); row.className='row';
+    const label=document.createElement('span'); label.textContent=(i+1)+'. '+fmtPoint(p);
+    const del=document.createElement('button'); del.type='button'; del.textContent='Удалить координату';
+    del.onclick=()=>{layout.explore.splice(i,1);paintSim()};
+    row.append(label,del); explore.append(row);
+  });
+  if(!(layout.explore||[]).length) explore.textContent='Цепочка пуста';
+}
+const fiveWanted=new Set(), fiveKeepItems=new Set();
+let fiveExtraItem='Portal Scroll', fiveSummon=null, fiveCrystals=[null,null,null,null], fiveLoot=null, fivePortal=null;
+let fiveObelisk={x:678.5,y:678.5};
+function currentFiveProfile(){
+  return {stash:$('fiveStash').value,source:'tab',folder:$('fiveFolder').value.trim()||$('fiveFolderPick').value,tab:$('fiveTab').value.trim(),section:'',items:[...fiveWanted],
+    extraOn:$('fiveExtraOn').checked,extraStash:$('fiveExtraStash').value,extraFolder:$('fiveExtraFolder').value.trim(),extraTab:$('fiveExtraTab').value.trim(),extraItem:fiveExtraItem,takeOrder:[...fiveWanted]};
+}
+function storeFiveProfile(){ profiles.fiveway=currentFiveProfile(); }
+function applyFiveProfile(){
+  const p=profiles.fiveway||{...emptyProfile(),source:'tab'};
+  $('fiveStash').value=p.stash==='Stash'?'Stash':'Guild Stash';
+  $('fiveTab').value=p.tab||'';
+  $('fiveFolder').value=p.folder||'';
+  fiveWanted.clear(); (p.items||[]).forEach(n=>fiveWanted.add(n));
+  $('fiveExtraOn').checked=!!p.extraOn;
+  $('fiveExtraStash').value=p.extraStash==='Stash'?'Stash':'Guild Stash';
+  $('fiveExtraFolder').value=p.extraFolder||'';
+  $('fiveExtraTab').value=p.extraTab||'';
+  fiveExtraItem=p.extraItem||'Portal Scroll';
+  if(p.folder) $('fiveFolderPick').value=p.folder; else $('fiveFolderPick').value='';
+  toggleFiveLaunchFields();
+  paintFiveWanted(); paintFiveExtraPick();
+}
+function toggleFiveLaunchFields(){
+  $('fiveExtraWrap').classList.toggle('hidden',!$('fiveExtraOn').checked);
+}
+function paintFiveWanted(){
+  const box=$('fiveWanted'); box.replaceChildren();
+  [...fiveWanted].forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name+' ×';
+    b.onclick=()=>{fiveWanted.delete(name);paintFiveWanted();paintMaps();};
+    box.append(b);
+  });
+  if(!fiveWanted.size) box.textContent='Список пуст';
+}
+function paintFiveKeep(){
+  const box=$('fiveKeepList'); box.replaceChildren();
+  [...fiveKeepItems].forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name+' ×';
+    b.onclick=()=>{fiveKeepItems.delete(name);paintFiveKeep();paintMaps();};
+    box.append(b);
+  });
+  $('fiveKeepCount').textContent=fiveKeepItems.size+' / 32';
+  if(!fiveKeepItems.size) box.textContent='Список пуст';
+}
+function paintFiveExtraPick(){
+  const box=$('fiveExtraPick'); box.replaceChildren();
+  if(!fiveExtraItem){ box.textContent='Предмет не выбран'; return; }
+  const b=document.createElement('button'); b.type='button'; b.textContent=fiveExtraItem+' ×';
+  b.onclick=()=>{ fiveExtraItem=''; paintFiveExtraPick(); paintMaps(); };
+  box.append(b);
+}
+function paintFive(){
+  $('fiveGrid').textContent=lastGrid?fmtPoint(lastGrid):'—';
+  if($('fiveObeliskText')) $('fiveObeliskText').textContent=fmtPoint(fiveObelisk);
+  if($('fivePortalText')) $('fivePortalText').textContent=fmtPoint(fivePortal);
+  if($('fiveWaveBlinkNote')) $('fiveWaveBlinkNote').classList.toggle('hidden', $('fiveWaveMethod').value!=='blink');
+}
+function paintFiveAtlas(){
+  const q=($('fiveAtlasFilter').value||'').trim().toLowerCase(), box=$('fiveAtlasList');
+  box.replaceChildren();
+  atlasNames.filter(n=>!q||n.toLowerCase().includes(q)).forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name;
+    box.append(b);
+  });
+}
+function paintFiveLaunch(){
+  if(!$('fiveBagCells')) return;
+  const nodes=lastNodes;
+  const cleanStash=$('fiveCleanStash').value;
+  const cleanTabs=stashTabNames(nodes,cleanStash);
+  const cleanFolders=stashFolderNames(nodes,cleanStash);
+  fillSelect($('fiveCleanFolderPick'), [['','Отдельная вкладка или найти вкладку самому']].concat(cleanFolders.map(t=>[t,t])), $('fiveCleanFolder').value.trim());
+  fillSelect($('fiveCleanTabPick'), [['','Выберите вкладку или введите название']].concat(cleanTabs.map(t=>[t,t])), $('fiveCleanTab').value.trim());
+  const stash=$('fiveStash').value;
+  const tabs=stashTabNames(nodes,stash);
+  fillSelect($('fiveTabPick'), [['','Выберите вкладку или введите название']].concat(tabs.map(t=>[t,t]), [['__manual','Ввести вручную']]), tabs.includes($('fiveTab').value.trim())?$('fiveTab').value.trim():($('fiveTab').value.trim()?'__manual':''));
+  fillSelect($('fiveFolderPick'), [['','Отдельная вкладка']].concat(stashFolderNames(nodes,stash).map(t=>[t,t])), $('fiveFolder').value.trim());
+  const extraStash=$('fiveExtraStash').value;
+  const extraFolders=stashFolderNames(nodes,extraStash);
+  const extraFolder=$('fiveExtraFolder').value.trim();
+  const extraInner=[...new Set(nodes.filter(n=>n.panel===extraStash&&n.kind==='subtab').map(n=>tabCaption(nodes,n)).filter(Boolean))];
+  fillSelect($('fiveExtraFolderPick'), [['','Отдельная вкладка']].concat(extraFolders.map(t=>[t,t])), extraFolder);
+  fillSelect($('fiveExtraTabPick'), [['','Выберите вкладку или введите название']].concat((extraFolder?extraInner:stashTabNames(nodes,extraStash)).map(t=>[t,t])), $('fiveExtraTab').value.trim());
+  const bag=nodes.filter(n=>n.panel==='Inventory'&&n.slot==='Рюкзак'&&n.isVisible&&n.item);
+  const bagOk=paintGrid($('fiveBagCells'), bag, bag[0]?.gridColumns||12, bag[0]?.gridRows||5, n=>fiveKeepItems.has(itemName(n)), n=>{
+    const name=itemName(n); if(!name) return;
+    if(fiveKeepItems.has(name)) fiveKeepItems.delete(name); else if(fiveKeepItems.size<32) fiveKeepItems.add(name);
+    paintFiveKeep(); paintMaps();
+  }, ()=>{$('fiveBagNote').textContent='Откройте рюкзак, чтобы выбрать исключения';});
+  if(bagOk) $('fiveBagNote').textContent='Сетка рюкзака · предметов '+bag.length+' · нажмите предмет, чтобы оставить его в одной ячейке';
+  const items=nodes.filter(n=>n.panel===stash&&n.isVisible&&n.item);
+  const ok=paintGrid($('fiveMapCells'), items, items[0]?.gridColumns||12, items[0]?.gridRows||12, n=>fiveWanted.has(itemName(n)), n=>{
+    const name=itemName(n); if(!name) return;
+    if(fiveWanted.has(name)) fiveWanted.delete(name); else if(fiveWanted.size<5) fiveWanted.add(name);
+    paintFiveWanted(); storeFiveProfile(); paintMaps();
+  }, ()=>{$('fiveGridNote').textContent='Откройте вкладку сундука, чтобы увидеть предметы';});
+  if(ok) $('fiveGridNote').textContent='Сетка вкладки · предметов '+items.length+' · нажмите предмет, чтобы добавить или убрать · максимум 5 типов';
+  const extraItems=nodes.filter(n=>n.panel===extraStash&&n.isVisible&&n.item);
+  const extraOk=paintGrid($('fiveExtraCells'), extraItems, extraItems[0]?.gridColumns||12, extraItems[0]?.gridRows||12, n=>itemName(n)===fiveExtraItem, n=>{
+    const name=itemName(n); if(!name) return;
+    fiveExtraItem=fiveExtraItem===name?'':name;
+    paintFiveExtraPick(); storeFiveProfile(); paintMaps();
+  }, ()=>{$('fiveExtraGridNote').textContent='Откройте вкладку дополнительного предмета';});
+  if(extraOk) $('fiveExtraGridNote').textContent='Сетка вкладки · предметов '+extraItems.length+' · нажмите Portal Scroll или другой предмет для рюкзака';
+}
+function fiveHasBlink(){ return (combatState.fiveway||[]).some(k=>k.role==='blink'); }
+function fiveWaveReady(){
+  const x=Number($('fiveObeliskX').value), y=Number($('fiveObeliskY').value);
+  if(!Number.isFinite(x)||!Number.isFinite(y)) return false;
+  if($('fiveWaveMethod').value==='blink' && !fiveHasBlink()) return false;
+  if(!fivePortal) return false;
+  return true;
+}
+function fiveWaveError(){
+  const x=Number($('fiveObeliskX').value), y=Number($('fiveObeliskY').value);
+  if(!Number.isFinite(x)||!Number.isFinite(y)) return 'Укажите базовые координаты обелиска';
+  if($('fiveWaveMethod').value==='blink' && !fiveHasBlink()) return 'Для блинка назначьте способность Blink в боевой системе 5way';
+  if(!fivePortal) return 'Укажите координаты портала 5way';
+  return '';
+}
+function packFiveWave(){
+  fiveObelisk={x:Number($('fiveObeliskX').value)||678.5,y:Number($('fiveObeliskY').value)||678.5};
+  return {
+    obelisk:fiveObelisk,
+    method:$('fiveWaveMethod').value==='walk'?'walk':'blink',
+    radius:Math.min(90,Math.max(40,Number($('fiveWaveRadius').value)||60)),
+    edgeClearance:Math.min(20,Math.max(1,Number($('fiveWaveEdge').value)||5)),
+    standBand:Math.min(40,Math.max(5,Number($('fiveWaveBand').value)||20)),
+    centerClearance:Math.min(30,Math.max(2,Number($('fiveWaveCenter').value)||10)),
+    leaveDistance:Math.min(25,Math.max(3,Number($('fiveWaveLeave').value)||10)),
+    leaveBlinkLimit:Math.min(6,Math.max(1,Number($('fiveWaveLeaveLimit').value)||2)),
+    portal:fivePortal,
+    lootWait:Math.min(120,Math.max(1,Number($('fiveLootWait').value)||8)),
+    lootPickupMs:Math.min(3000,Math.max(100,Math.round((Number($('fiveLootPickup').value)||0.3)*1000)))
+  };
+}
+function paint(){[...$('cells').children].forEach((b,i)=>b.setAttribute('aria-pressed',locked.has(i)));$('count').textContent=locked.size+' / 60'}
+for(let i=0;i<60;i++){let b=document.createElement('button');b.type='button';b.textContent=i+1;b.title='X '+(i%12+1)+' · Y '+(1+Math.floor(i/12));b.onclick=()=>{if(!locked.delete(i))locked.add(i);paint()};$('cells').append(b)}
+function show(tab){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===tab));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function fillModes(){
+  const select=$('state'), current=select.value;
+  select.replaceChildren();
+  select.append(new Option('Свободный режим','free'));
+  units.filter(u=>u.kind==='module').forEach(u=>select.append(new Option(u.title+(u.ready?'':' · не готов'),u.id)));
+  if([...select.options].some(o=>o.value===current)) select.value=current;
+  note();
+}
+function note(){
+  const id=$('state').value;
+  if(id==='free'){$('modeNote').textContent='Свободный режим: вы играете, плагины срабатывают по своим клавишам.';return}
+  const unit=units.find(u=>u.id===id);
+  $('modeNote').textContent=unit?((unit.note||unit.title)+' В игре нажмите F6.'):'';
+}
+$('state').onchange=note;
+function currentProfile(){
+  syncTakeOrder();
+  return {stash:$('mapStash').value,source:$('mapSource').value,folder:$('mapSource').value==='tab'?$('mapFolderPick').value:'',tab:$('mapTab').value.trim(),section:($('runKind').value==='map'||$('runKind').value==='bossRush')?$('mapSection').value:'',items:[...wanted],
+    extraOn:$('extraOn').checked,extraStash:$('extraStash').value,extraFolder:$('extraFolder').value.trim(),extraTab:$('extraTab').value.trim(),extraItem:extraItem,takeOrder:[...takeOrder]};
+}
+function storeProfile(){ profiles[runKind]=currentProfile(); }
+function applyProfile(kind){
+  const p=profiles[kind]||profiles.map;
+  $('mapStash').value=p.stash==='Stash'?'Stash':'Guild Stash';
+  $('mapSource').value=p.source==='tab'?'tab':'maps';
+  $('mapTab').value=p.tab||'';
+  wanted.clear(); (p.items||[]).forEach(n=>wanted.add(n));
+  $('extraOn').checked=!!p.extraOn;
+  $('extraStash').value=p.extraStash==='Stash'?'Stash':'Guild Stash';
+  $('extraFolder').value=p.extraFolder||'';
+  $('extraTab').value=p.extraTab||'';
+  extraItem=p.extraItem||'';
+  takeOrder=[...(p.takeOrder||[])];
+  paintWanted();
+  paintExtraPick();
+  paintTakeOrder();
+  toggleLaunchFields();
+  if(p.section) $('mapSection').value=p.section;
+  if(p.folder){ $('mapFolderPick').value=p.folder; }
+  else $('mapFolderPick').value='';
+}
+function toggleLaunchFields(){
+  const maps=$('mapSource').value==='maps';
+  const section=runKind==='map'||runKind==='bossRush';
+  $('mapFolderWrap').classList.toggle('hidden',maps);
+  $('mapSectionWrap').classList.toggle('hidden',!maps||!section);
+  $('extraWrap').classList.toggle('hidden',!$('extraOn').checked);
+}
+function takeNames(){
+  const names=[...wanted];
+  if($('extraOn').checked && extraItem) names.push(extraItem);
+  return names;
+}
+function syncTakeOrder(){
+  const names=takeNames();
+  takeOrder=takeOrder.filter(n=>names.includes(n));
+  names.forEach(n=>{ if(!takeOrder.includes(n)) takeOrder.push(n); });
+}
+function paintTakeOrder(){
+  syncTakeOrder();
+  const box=$('takeOrder'); box.replaceChildren();
+  if(!takeOrder.length){ box.textContent='Сначала выберите предметы'; return; }
+  takeOrder.forEach((name,i)=>{
+    const row=document.createElement('div'); row.className='row';
+    const label=document.createElement('span');
+    label.textContent=(i+1)+'. '+name+($('extraOn').checked && name===extraItem?' · только в инвентарь':'');
+    const up=document.createElement('button'); up.type='button'; up.textContent='Выше';
+    up.disabled=i===0; up.onclick=()=>{ [takeOrder[i-1],takeOrder[i]]=[takeOrder[i],takeOrder[i-1]]; paintTakeOrder(); storeProfile(); };
+    const down=document.createElement('button'); down.type='button'; down.textContent='Ниже';
+    down.disabled=i===takeOrder.length-1; down.onclick=()=>{ [takeOrder[i+1],takeOrder[i]]=[takeOrder[i],takeOrder[i+1]]; paintTakeOrder(); storeProfile(); };
+    row.append(label,up,down); box.append(row);
+  });
+}
+function paintExtraPick(){
+  const box=$('extraPick'); box.replaceChildren();
+  if(!extraItem){ box.textContent='Предмет не выбран'; return; }
+  const b=document.createElement('button'); b.type='button'; b.textContent=extraItem+' ×';
+  b.onclick=()=>{ extraItem=''; paintExtraPick(); paintTakeOrder(); paintMaps(); };
+  box.append(b);
+}
+function payload(){
+  storeProfile();
+  storeSimProfile();
+  storeFiveProfile();
+  const map=profiles.map;
+  const data={
+    mode:$('state').value,inventory:$('inv').checked,highlight:$('highlight').checked,revive:$('revive').checked,map:false,mapRun:false,locked:[...locked],
+    mapPage:1,mapNames:map.items||[],mapName:(map.items||[])[0]||'',mapStash:map.stash,mapTab:map.tab,mapSection:map.section,
+    runKind,keepItems:[...keepItems],mapRunKeepItems:[...keepItems],
+    cleanStash:$('cleanStash').value,cleanFolder:$('cleanFolder').value.trim(),cleanTab:$('cleanTab').value.trim(),
+    mapProfile:packProfile(profiles.map),simulacrumProfile:packProfile(currentSimProfile()),fivewayProfile:packProfile(currentFiveProfile()),bossRushProfile:packProfile(profiles.bossRush),
+    atlasNode:$('atlasNode').value.trim(),trackPortals:$('trackPortals').checked,portalWait:Number($('attempts').value)||1,attempts:Number($('attempts').value)||1,
+    atlasClickWidth:Math.min(1900,Math.max(200,Number($('atlasClickWidth').value)||1500)),
+    atlasClickHeight:Math.min(1000,Math.max(200,Number($('atlasClickHeight').value)||780)),
+    drawAtlasRadius:$('drawAtlasRadius').checked,
+    simulacrumPortals:[...simPortals],
+    simulacrumLayouts:packLayouts(),
+    simulacrumLootWait:Math.min(120,Math.max(1,Number($('simLootWait').value)||8)),
+    simulacrumLootPickupMs:Math.min(3000,Math.max(100,Math.round((Number($('simLootPickup').value)||0.3)*1000))),
+    simulacrumFourteenWaves:$('simFourteen').checked,
+    simulacrumCleanStash:$('simCleanStash').value,simulacrumCleanFolder:$('simCleanFolder').value.trim(),simulacrumCleanTab:$('simCleanTab').value.trim(),
+    simulacrumKeepItems:[...simKeepItems],simulacrumTrackPortals:$('simTrackPortals').checked,
+    simulacrumAttempts:Number($('simAttempts').value)||3,
+    simulacrumAtlasClickWidth:Math.min(1900,Math.max(200,Number($('simAtlasClickWidth').value)||1500)),
+    simulacrumAtlasClickHeight:Math.min(1000,Math.max(200,Number($('simAtlasClickHeight').value)||780)),
+    simulacrumDrawAtlasRadius:$('simDrawAtlasRadius').checked,
+    simulacrumTest:$('simTest').checked,
+    simulacrumTestClean:$('simTestClean').checked,
+    simulacrumTestItems:$('simTestItems').checked,
+    simulacrumTestDevice:$('simTestDevice').checked,
+    simulacrumTestPortals:$('simTestPortals').checked,
+    simulacrumTestMap:$('simTestMap').checked,
+    mapperCombat:packCombat('mapper'),
+    mapRunCombat:packCombat('mapRun'),
+    simulacrumCombat:packCombat('simulacrum'),
+    fivewayCleanStash:$('fiveCleanStash').value,fivewayCleanFolder:$('fiveCleanFolder').value.trim(),fivewayCleanTab:$('fiveCleanTab').value.trim(),
+    fivewayKeepItems:[...fiveKeepItems],fivewayTakeCount:Number($('fiveTakeCount').value)||5,
+    fivewayTrackPortals:$('fiveTrackPortals').checked,fivewayAttempts:Number($('fiveAttempts').value)||3,
+    fivewayAtlasClickWidth:Math.min(1900,Math.max(200,Number($('fiveAtlasClickWidth').value)||1500)),
+    fivewayAtlasClickHeight:Math.min(1000,Math.max(200,Number($('fiveAtlasClickHeight').value)||780)),
+    fivewayDrawAtlasRadius:$('fiveDrawAtlasRadius').checked,
+    fivewaySummon:fiveSummon,fivewayCrystals:[...fiveCrystals],fivewayLoot:fiveLoot,fivewayPortal:fivePortal,
+    fivewayWave:packFiveWave(),
+    fivewayTest:$('fiveTest').checked,fivewayTestClean:$('fiveTestClean').checked,fivewayTestItems:$('fiveTestItems').checked,
+    fivewayTestDevice:$('fiveTestDevice').checked,fivewayTestPortals:$('fiveTestPortals').checked,fivewayTestMap:$('fiveTestMap').checked,
+    fivewayCombat:packCombat('fiveway')
+  };
+  for(const k of ['stash','folder','tab']) data[k]=$(k).value.trim();
+  return data;
+}
+function paintWanted(){
+  const box=$('wanted'); box.replaceChildren();
+  [...wanted].forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name+' ×';
+    b.onclick=()=>{wanted.delete(name);paintWanted();paintTakeOrder();paintMaps();};
+    box.append(b);
+  });
+  if(!wanted.size) box.textContent='Список пуст';
+}
+function paintKeep(){
+  const box=$('keepList'); box.replaceChildren();
+  [...keepItems].forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name+' ×';
+    b.onclick=()=>{keepItems.delete(name);paintKeep();paintBag();};
+    box.append(b);
+  });
+  $('keepCount').textContent=keepItems.size+' / 32';
+  if(!keepItems.size) box.textContent='Список пуст';
+}
+function paintAtlas(){
+  const q=$('atlasFilter').value.trim().toLowerCase(), box=$('atlasList');
+  box.replaceChildren();
+  atlasNames.filter(n=>!q||n.toLowerCase().includes(q)).forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name;
+    b.onclick=()=>{$('atlasNode').value=name};
+    box.append(b);
+  });
+}
+function paintSimAtlas(){
+  const q=($('simAtlasFilter').value||'').trim().toLowerCase(), box=$('simAtlasList');
+  box.replaceChildren();
+  atlasNames.filter(n=>!q||n.toLowerCase().includes(q)).forEach(name=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=name;
+    box.append(b);
+  });
+}
+function paintSimLaunch(){
+  if(!$('simBagCells')) return;
+  const nodes=lastNodes;
+  const cleanStash=$('simCleanStash').value;
+  const cleanTabs=stashTabNames(nodes,cleanStash);
+  const cleanFolders=stashFolderNames(nodes,cleanStash);
+  fillSelect($('simCleanFolderPick'), [['','Отдельная вкладка или найти вкладку самому']].concat(cleanFolders.map(t=>[t,t])), $('simCleanFolder').value.trim());
+  fillSelect($('simCleanTabPick'), [['','Выберите вкладку или введите название']].concat(cleanTabs.map(t=>[t,t])), $('simCleanTab').value.trim());
+  const stash=$('simStash').value;
+  const tabs=stashTabNames(nodes,stash);
+  fillSelect($('simTabPick'), [['','Выберите вкладку или введите название']].concat(tabs.map(t=>[t,t]), [['__manual','Ввести вручную']]), tabs.includes($('simTab').value.trim())?$('simTab').value.trim():($('simTab').value.trim()?'__manual':''));
+  fillSelect($('simFolderPick'), [['','Отдельная вкладка']].concat(stashFolderNames(nodes,stash).map(t=>[t,t])), profiles.simulacrum?.folder||$('simFolderPick').value);
+  const extraStash=$('simExtraStash').value;
+  const extraFolders=stashFolderNames(nodes,extraStash);
+  const extraFolder=$('simExtraFolder').value.trim();
+  const extraInner=[...new Set(nodes.filter(n=>n.panel===extraStash&&n.kind==='subtab').map(n=>tabCaption(nodes,n)).filter(Boolean))];
+  fillSelect($('simExtraFolderPick'), [['','Отдельная вкладка']].concat(extraFolders.map(t=>[t,t])), extraFolder);
+  fillSelect($('simExtraTabPick'), [['','Выберите вкладку или введите название']].concat((extraFolder?extraInner:stashTabNames(nodes,extraStash)).map(t=>[t,t])), $('simExtraTab').value.trim());
+  const bag=nodes.filter(n=>n.panel==='Inventory'&&n.slot==='Рюкзак'&&n.isVisible&&n.item);
+  const bagOk=paintGrid($('simBagCells'), bag, bag[0]?.gridColumns||12, bag[0]?.gridRows||5, n=>simKeepItems.has(itemName(n)), n=>{
+    const name=itemName(n); if(!name) return;
+    if(simKeepItems.has(name)) simKeepItems.delete(name); else if(simKeepItems.size<32) simKeepItems.add(name);
+    paintSimKeep(); paintMaps();
+  }, ()=>{$('simBagNote').textContent='Откройте рюкзак, чтобы выбрать исключения';});
+  if(bagOk) $('simBagNote').textContent='Сетка рюкзака · предметов '+bag.length+' · нажмите предмет, чтобы оставить его в одной ячейке';
+  const mapsMode=$('simSource').value==='maps';
+  const items=(mapsMode?nodes.filter(n=>n.panel===stash&&n.isVisible&&n.item&&(n.item.path||'').toLowerCase().includes('/maps/')):nodes.filter(n=>n.panel===stash&&n.isVisible&&n.item));
+  const ok=paintGrid($('simMapCells'), items, items[0]?.gridColumns||(mapsMode?6:12), items[0]?.gridRows||(mapsMode?6:12), n=>simWanted.has(itemName(n)), n=>{
+    if(mapsMode && unidentified(n)) return;
+    const name=itemName(n); if(!name) return;
+    if(simWanted.has(name)) simWanted.delete(name); else if(simWanted.size<16) simWanted.add(name);
+    paintSimWanted(); paintSimTakeOrder(); storeSimProfile(); paintMaps();
+  }, ()=>{$('simGridNote').textContent=mapsMode?'Откройте вкладку карт, чтобы увидеть сетку':'Откройте вкладку сундука, чтобы увидеть предметы';});
+  if(ok) $('simGridNote').textContent=(mapsMode?'Сетка вкладки карт':'Сетка вкладки')+' · предметов '+items.length+' · нажмите предмет, чтобы добавить или убрать';
+  const extraItems=nodes.filter(n=>n.panel===extraStash&&n.isVisible&&n.item);
+  const extraOk=paintGrid($('simExtraCells'), extraItems, extraItems[0]?.gridColumns||12, extraItems[0]?.gridRows||12, n=>itemName(n)===simExtraItem, n=>{
+    const name=itemName(n); if(!name) return;
+    simExtraItem=simExtraItem===name?'':name;
+    paintSimExtraPick(); paintSimTakeOrder(); storeSimProfile(); paintMaps();
+  }, ()=>{$('simExtraGridNote').textContent='Откройте вкладку дополнительного предмета';});
+  if(extraOk) $('simExtraGridNote').textContent='Сетка вкладки · предметов '+extraItems.length+' · нажмите предмет, который должен лежать в рюкзаке';
+}
+function fillSelect(sel, rows, current){
+  const keep=current||sel.value;
+  sel.replaceChildren();
+  rows.forEach(([value,label])=>sel.append(new Option(label,value)));
+  if([...sel.options].some(o=>o.value===keep)) sel.value=keep;
+  else if(keep){ sel.append(new Option(keep,keep)); sel.value=keep; }
+}
+function slashCount(path){ return (path.match(/\//g)||[]).length; }
+function mapPageRoot(nodes){
+  return nodes.find(n=>n.kind==='page'&&n.isVisible&&n.path.startsWith('2/0/0/1/1/')&&slashCount(n.path)===5 &&
+    nodes.some(k=>k.path===n.path+'/0') &&
+    (nodes.some(k=>k.path.startsWith(n.path+'/0/0/'))||nodes.some(k=>k.path.startsWith(n.path+'/0/3/0/'))||
+     nodes.some(k=>k.path.startsWith(n.path+'/0/4/1'))))?.path||null;
+}
+function tabCaption(nodes, n){
+  const own=(n.text||'').trim();
+  if(own) return own;
+  const child=nodes.find(c=>c.panel===n.panel&&c.path===n.path+'/0/1'&&(c.text||'').trim());
+  return child?child.text.trim():'';
+}
+function stashListPrefix(nodes, stash){
+  const named=prefix=>nodes.some(n=>n.panel===stash&&n.path&&n.path.startsWith(prefix)&&slashCount(n.path)===6&&tabCaption(nodes,n));
+  return named('2/0/0/1/4/1/')?'2/0/0/1/4/1/':'2/0/0/1/4/2/';
+}
+function rightListTab(n, prefix){
+  const root=prefix||'2/0/0/1/4/1/';
+  return !!(n.path && n.path.startsWith(root) && /^\d+$/.test(n.path.slice(root.length)));
+}
+function stashTabNames(nodes, stash){
+  const prefix=stashListPrefix(nodes, stash);
+  const list=nodes.filter(n=>n.panel===stash&&rightListTab(n,prefix)).map(n=>tabCaption(nodes,n)).filter(Boolean);
+  const inner=nodes.filter(n=>n.panel===stash&&n.kind==='subtab').map(n=>tabCaption(nodes,n)).filter(Boolean);
+  return [...new Set(list.concat(inner))];
+}
+function stashFolderNames(nodes, stash){
+  const prefix=stashListPrefix(nodes, stash);
+  return [...new Set(nodes.filter(n=>n.panel===stash&&rightListTab(n,prefix)).map(n=>tabCaption(nodes,n)).filter(Boolean))];
+}
+function paintExtraChoices(nodes){
+  const stash=$('extraStash').value;
+  const folders=stashFolderNames(nodes,stash);
+  const folder=$('extraFolder').value.trim();
+  const inner=[...new Set(nodes.filter(n=>n.panel===stash&&n.kind==='subtab').map(n=>tabCaption(nodes,n)).filter(Boolean))];
+  const tabs=folder?inner:stashTabNames(nodes,stash);
+  fillSelect($('extraFolderPick'), [['','Отдельная вкладка']].concat(folders.map(t=>[t,t])), folder);
+  fillSelect($('extraTabPick'), [['','Выберите вкладку или введите название']].concat(tabs.map(t=>[t,t])), $('extraTab').value.trim());
+}
+function paintCleanChoices(nodes){
+  const stash=$('cleanStash').value;
+  const tabs=stashTabNames(nodes,stash);
+  const folders=stashFolderNames(nodes,stash);
+  fillSelect($('cleanFolderPick'), [['','Отдельная вкладка или найти вкладку самому']].concat(folders.map(t=>[t,t])), $('cleanFolder').value.trim());
+  fillSelect($('cleanTabPick'), [['','Выберите вкладку или введите название']].concat(tabs.map(t=>[t,t])), $('cleanTab').value.trim());
+}
+function paintChoices(nodes){
+  const stash=$('mapStash').value;
+  const tabs=stashTabNames(nodes,stash);
+  const tabRows=[['', 'Выберите вкладку или введите название']].concat(tabs.map(t=>[t,t]), [['__manual','Ввести вручную']]);
+  fillSelect($('mapTabPick'), tabRows, tabs.includes($('mapTab').value.trim())?$('mapTab').value.trim():($('mapTab').value.trim()?'__manual':''));
+  fillSelect($('mapFolderPick'), [['','Отдельная вкладка']].concat(stashFolderNames(nodes,stash).map(t=>[t,t])), profiles[runKind]?.folder||'');
+  const root=mapPageRoot(nodes.filter(n=>n.panel===stash));
+  const sections=[['', 'Все разделы']];
+  if(root){
+    const visible=nodes.filter(n=>n.panel===stash&&n.isVisible&&n.width>0&&n.height>0);
+    const tiers=visible.filter(n=>(n.path.startsWith(root+'/0/0/')||n.path.startsWith(root+'/0/1/'))&&slashCount(n.path)===slashCount(root)+3)
+      .sort((a,b)=>a.y-b.y||a.x-b.x);
+    const uniques=visible.filter(n=>n.path.startsWith(root+'/0/2/0/0/')&&slashCount(n.path)===slashCount(root)+5)
+      .sort((a,b)=>a.y-b.y||a.x-b.x);
+    tiers.forEach((n,i)=>{
+      const text=(n.text||'').trim();
+      sections.push([String(i+1), text && !/^\d+$/.test(text) ? text : 'Тир '+(i+1)]);
+    });
+    uniques.forEach((n,i)=>{
+      const text=(n.text||'').trim();
+      sections.push(['u'+(i+1), text && !/^\d+$/.test(text) ? text : 'Уникальные '+(i+1)]);
+    });
+  }else{
+    for(let i=1;i<=16;i++) sections.push([String(i),'Тир '+i]);
+  }
+  const current=$('mapSection').value;
+  const matched=sections.find(([value,label])=>value===current||label===current);
+  fillSelect($('mapSection'), sections, matched?matched[0]:current);
+}
+function unidentified(n){ return n?.item?.properties?.identified===false; }
+function itemName(n){ return (n?.item?.name||n?.item?.path||'').trim(); }
+function paintGrid(box, items, cols, rows, selected, onPick, emptyNote){
+  box.replaceChildren();
+  if(!items.length){ emptyNote(); return false; }
+  if(items.every(n=>n.column==null||n.row==null) || !cols || !rows){
+    items.forEach(n=>{
+      const b=document.createElement('button'); b.type='button';
+      b.textContent=itemName(n)+(unidentified(n)?' · неопозн.':'');
+      b.title=itemName(n);
+      if(selected(n)) b.setAttribute('aria-pressed','true');
+      if(unidentified(n) && (box.id==='mapCells'||box.id==='simMapCells')) b.style.opacity='.45';
+      b.onclick=()=>onPick(n);
+      box.append(b);
+    });
+    return true;
+  }
+  box.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+  const cells=Array.from({length:cols*rows},()=>null);
+  items.forEach(n=>{
+    if(n.column==null||n.row==null)return;
+    for(let y=0;y<(n.rows||1);y++)for(let x=0;x<(n.columns||1);x++){
+      const i=(n.row+y)*cols+(n.column+x);
+      if(i>=0&&i<cells.length)cells[i]=n;
+    }
+  });
+  cells.forEach((n,i)=>{
+    const b=document.createElement('button'); b.type='button';
+    b.textContent=n? itemName(n).slice(0,3):'';
+    b.title=n? itemName(n)+(unidentified(n)?' · не опознано':'')+' · '+n.column+','+n.row : 'Пусто '+(i%cols)+','+Math.floor(i/cols);
+    if(n && selected(n)) b.setAttribute('aria-pressed','true');
+    if(unidentified(n) && (box.id==='mapCells'||box.id==='simMapCells')) b.style.opacity='.45';
+    b.onclick=()=>{ if(n) onPick(n); };
+    box.append(b);
+  });
+  return true;
+}
+let lastNodes=[];
+function paintBag(){
+  const items=lastNodes.filter(n=>n.panel==='Inventory'&&n.slot==='Рюкзак'&&n.isVisible&&n.item);
+  const cols=items[0]?.gridColumns||12, rows=items[0]?.gridRows||5;
+  const ok=paintGrid($('bagCells'), items, cols, rows, n=>keepItems.has(itemName(n)), n=>{
+    const name=itemName(n); if(!name) return;
+    if(keepItems.has(name)) keepItems.delete(name); else if(keepItems.size<32) keepItems.add(name);
+    paintKeep(); paintBag();
+  }, ()=>{$('bagNote').textContent='Откройте рюкзак, чтобы выбрать исключения';});
+  if(ok) $('bagNote').textContent='Сетка рюкзака · предметов '+items.length+' · нажмите предмет, чтобы оставить его в одной ячейке';
+}
+async function paintMaps(){
+  try{
+    const [panels,atlas]=await Promise.all([
+      fetch('/api/panels',{cache:'no-store'}).then(r=>r.json()),
+      fetch('/api/atlas-maps',{cache:'no-store'}).then(r=>r.json())
+    ]);
+    atlasNames=atlas.names||[]; paintAtlas(); paintSimAtlas(); paintFiveAtlas();
+    lastNodes=panels.snapshot?.nodes||[];
+    paintCleanChoices(lastNodes);
+    paintChoices(lastNodes);
+    paintExtraChoices(lastNodes);
+    paintBag();
+    paintExtraGrid();
+    paintSimLaunch();
+    paintFiveLaunch();
+    const stash=$('mapStash').value;
+    const mapsMode=$('mapSource').value==='maps';
+    const nodes=lastNodes.filter(n=>n.panel===stash&&n.isVisible&&n.item);
+    const items=mapsMode?nodes.filter(n=>(n.item.path||'').toLowerCase().includes('/maps/')):nodes;
+    const cols=items[0]?.gridColumns|| (mapsMode?6:12), rows=items[0]?.gridRows|| (mapsMode?6:12);
+    const ok=paintGrid($('mapCells'), items, cols, rows, n=>wanted.has(itemName(n)), n=>{
+      if(mapsMode && unidentified(n)) return;
+      const name=itemName(n); if(!name) return;
+      if(wanted.has(name)) wanted.delete(name); else if(wanted.size<16) wanted.add(name);
+      paintWanted(); paintTakeOrder(); paintMaps();
+    }, ()=>{$('mapGridNote').textContent=mapsMode?'Откройте вкладку карт, чтобы увидеть сетку':'Откройте вкладку сундука, чтобы увидеть предметы';});
+    if(ok){
+      const ready=items.filter(n=>!unidentified(n)).length;
+      $('mapGridNote').textContent=(mapsMode?'Сетка вкладки карт':'Сетка вкладки')+' · предметов '+items.length+(mapsMode?' · опознанных '+ready:'')+' · нажмите предмет, чтобы добавить или убрать';
+    }
+  }catch{$('mapGridNote').textContent='Нет снимка панелей'}
+}
+function packProfile(p){
+  const extraOn=!!p.extraOn && !!(p.extraItem||'').trim() && (!!(p.extraTab||'').trim() || !!(p.extraFolder||'').trim());
+  return {
+    stash:p.stash, source:p.source, folder:p.folder||'', tab:p.tab||'', section:p.section||'', items:[...(p.items||[])],
+    extraStash:extraOn?(p.extraStash==='Stash'?'Stash':'Guild Stash'):'',
+    extraFolder:extraOn?(p.extraFolder||''):'',
+    extraTab:extraOn?(p.extraTab||''):'',
+    extraItem:extraOn?(p.extraItem||''):'',
+    takeOrder:[...(p.takeOrder||[])]
+  };
+}
+function readProfile(src, fallback){
+  const p=src||{};
+  return {
+    stash:p.stash==='Stash'?'Stash':'Guild Stash',
+    source:p.source==='tab'?'tab':'maps',
+    folder:p.folder||'',
+    tab:p.tab||'',
+    section:p.section||'',
+    items:[...(p.items||[])],
+    extraOn:!!(p.extraItem&&(p.extraTab||p.extraFolder)),
+    extraStash:p.extraStash==='Stash'?'Stash':'Guild Stash',
+    extraFolder:p.extraFolder||'',
+    extraTab:p.extraTab||'',
+    extraItem:p.extraItem||'',
+    takeOrder:[...(p.takeOrder||[])]
+  };
+}
+function paintExtraGrid(){
+  const items=lastNodes.filter(n=>n.panel===$('extraStash').value&&n.isVisible&&n.item);
+  const cols=items[0]?.gridColumns||12, rows=items[0]?.gridRows||12;
+  const ok=paintGrid($('extraCells'), items, cols, rows, n=>itemName(n)===extraItem, n=>{
+    const name=itemName(n); if(!name) return;
+    extraItem=extraItem===name?'':name;
+    paintExtraPick(); paintTakeOrder(); paintMaps();
+  }, ()=>{$('extraGridNote').textContent='Откройте вкладку дополнительного предмета';});
+  if(ok) $('extraGridNote').textContent='Сетка вкладки · предметов '+items.length+' · нажмите предмет, который должен лежать в рюкзаке';
+}
+function queueSave(){
+  if(!loaded) return;
+  dirty=true;
+  $('save').textContent='Сохранение…';
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ saving=saving.then(saveNow,saveNow); },350);
+}
+async function saveNow(){
+  if(!loaded) return false;
+  const data=payload();
+  try{
+    const r=await fetch('/api/platform',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(!r.ok) throw Error();
+    dirty=false;
+    $('save').textContent='Сохранено';
+    return true;
+  }catch{
+    $('save').textContent='Ошибка сохранения';
+    return false;
+  }
+}
+async function poll(){
+ try{
+  const r=await fetch('/api/platform',{cache:'no-store'}); if(!r.ok) throw Error();
+  const d=await r.json(), o=d.options;
+  units=d.units||[];
+  if(offline){ if(!dirty) loaded=false; offline=false; }
+  if(!loaded){
+    fillModes();
+    $('state').value=o.mode||'free';
+    $('inv').checked=o.inventory; $('highlight').checked=!!o.highlight; $('revive').checked=!!o.revive;
+    for(const k of ['stash','folder','tab']) if(o[k]!=null) $(k).value=o[k];
+    $('cleanStash').value=(o.cleanStash==='Stash'||o.cleanStash==='Guild Stash')?o.cleanStash:(o.stash==='Stash'?'Stash':'Guild Stash');
+    $('cleanFolder').value=(o.cleanTab?o.cleanFolder:o.folder)||'';
+    $('cleanTab').value=(o.cleanTab||o.tab)||'';
+    profiles.map=readProfile(o.mapProfile,{});
+    if(!(profiles.map.items||[]).length){
+      profiles.map.stash=o.mapStash==='Stash'?'Stash':'Guild Stash';
+      profiles.map.tab=o.mapTab||'';
+      profiles.map.section=o.mapSection||'';
+      profiles.map.items=[...(o.mapNames||[])];
+      if(o.mapName) profiles.map.items.push(o.mapName);
+      profiles.map.items=[...new Set(profiles.map.items.filter(Boolean))];
+      profiles.map.source='maps';
+    }
+    profiles.simulacrum=readProfile(o.simulacrumProfile);
+    if(!o.simulacrumProfile) profiles.simulacrum.source='tab';
+    profiles.fiveway=readProfile(o.fivewayProfile);
+    profiles.fiveway.source='tab';
+    if(!o.fivewayProfile){
+      profiles.fiveway.extraOn=true;
+      profiles.fiveway.extraItem='Portal Scroll';
+    }else if(o.fivewayProfile.extraItem){
+      profiles.fiveway.extraOn=true;
+      profiles.fiveway.extraItem=o.fivewayProfile.extraItem;
+    }
+    profiles.bossRush=readProfile(o.bossRushProfile);
+    runKind=['map','simulacrum','fiveway','bossRush'].includes(o.runKind)?o.runKind:'map';
+    $('runKind').value=runKind;
+    applyProfile(runKind);
+    $('atlasNode').value=o.atlasNode||'';
+    $('trackPortals').checked=o.trackPortals!==false;
+    $('attempts').value=String(Math.max(o.attempts>=1&&o.attempts<=6?o.attempts:1,o.portalWait>=1&&o.portalWait<=6?o.portalWait:1));
+    $('portalWait').value=$('attempts').value;
+    $('atlasClickWidth').value=String(o.atlasClickWidth>=200&&o.atlasClickWidth<=1900?o.atlasClickWidth:(o.atlasClickRadius>=200?Math.min(1900,o.atlasClickRadius*2):1500));
+    $('atlasClickHeight').value=String(o.atlasClickHeight>=200&&o.atlasClickHeight<=1000?o.atlasClickHeight:(o.atlasClickRadius>=200?Math.min(1000,o.atlasClickRadius*2):780));
+    $('drawAtlasRadius').checked=!!o.drawAtlasRadius;
+    ((o.mapRunKeepItems&&o.mapRunKeepItems.length)?o.mapRunKeepItems:(o.keepItems||[])).forEach(n=>keepItems.add(n));
+    simPortals=[...((o.simulacrumPortals&&o.simulacrumPortals.length)?o.simulacrumPortals:defaultSimPortals)];
+    simLayouts={};
+    (o.simulacrumLayouts||[]).forEach(m=>{ if(m&&m.name) simLayouts[m.name]={npc:m.npc||null,loot:m.loot||null,explore:[...(m.explore||[])]}; });
+    $('simLootWait').value=String(o.simulacrumLootWait>=1&&o.simulacrumLootWait<=120?o.simulacrumLootWait:8);
+    $('simLootPickup').value=String(((o.simulacrumLootPickupMs>=100&&o.simulacrumLootPickupMs<=3000?o.simulacrumLootPickupMs:300)/1000).toFixed(1));
+    $('simFourteen').checked=!!o.simulacrumFourteenWaves;
+    $('simCleanStash').value=(o.simulacrumCleanStash==='Stash'||o.simulacrumCleanStash==='Guild Stash')?o.simulacrumCleanStash:'Guild Stash';
+    $('simCleanFolder').value=o.simulacrumCleanFolder||'';
+    $('simCleanTab').value=o.simulacrumCleanTab||'';
+    (o.simulacrumKeepItems||[]).forEach(n=>simKeepItems.add(n));
+    $('simTrackPortals').checked=o.simulacrumTrackPortals!==false;
+    $('simAttempts').value=String(o.simulacrumAttempts>=1&&o.simulacrumAttempts<=6?o.simulacrumAttempts:3);
+    $('simAtlasClickWidth').value=String(o.simulacrumAtlasClickWidth>=200&&o.simulacrumAtlasClickWidth<=1900?o.simulacrumAtlasClickWidth:1500);
+    $('simAtlasClickHeight').value=String(o.simulacrumAtlasClickHeight>=200&&o.simulacrumAtlasClickHeight<=1000?o.simulacrumAtlasClickHeight:780);
+    $('simDrawAtlasRadius').checked=!!o.simulacrumDrawAtlasRadius;
+    $('simTest').checked=!!o.simulacrumTest;
+    $('simTestClean').checked=o.simulacrumTestClean!==false;
+    $('simTestItems').checked=o.simulacrumTestItems!==false;
+    $('simTestDevice').checked=o.simulacrumTestDevice!==false;
+    $('simTestPortals').checked=o.simulacrumTestPortals!==false;
+    $('simTestMap').checked=o.simulacrumTestMap!==false;
+    $('fiveCleanStash').value=(o.fivewayCleanStash==='Stash'||o.fivewayCleanStash==='Guild Stash')?o.fivewayCleanStash:'Guild Stash';
+    $('fiveCleanFolder').value=o.fivewayCleanFolder||'';
+    $('fiveCleanTab').value=o.fivewayCleanTab||'';
+    (o.fivewayKeepItems||[]).forEach(n=>fiveKeepItems.add(n));
+    $('fiveTakeCount').value=String(o.fivewayTakeCount>=1&&o.fivewayTakeCount<=5?o.fivewayTakeCount:5);
+    $('fiveTrackPortals').checked=o.fivewayTrackPortals!==false;
+    $('fiveAttempts').value=String(o.fivewayAttempts>=1&&o.fivewayAttempts<=6?o.fivewayAttempts:3);
+    $('fiveAtlasClickWidth').value=String(o.fivewayAtlasClickWidth>=200&&o.fivewayAtlasClickWidth<=1900?o.fivewayAtlasClickWidth:1500);
+    $('fiveAtlasClickHeight').value=String(o.fivewayAtlasClickHeight>=200&&o.fivewayAtlasClickHeight<=1000?o.fivewayAtlasClickHeight:780);
+    $('fiveDrawAtlasRadius').checked=!!o.fivewayDrawAtlasRadius;
+    fiveSummon=o.fivewaySummon||null;
+    fiveCrystals=[null,null,null,null];
+    (o.fivewayCrystals||[]).slice(0,4).forEach((p,i)=>fiveCrystals[i]=p||null);
+    fiveLoot=o.fivewayLoot||null;
+    fivePortal=(o.fivewayWave&&o.fivewayWave.portal)||o.fivewayPortal||null;
+    const wave=o.fivewayWave||{};
+    fiveObelisk=wave.obelisk||o.fivewaySummon||{x:678.5,y:678.5};
+    $('fiveObeliskX').value=String(fiveObelisk.x??678.5);
+    $('fiveObeliskY').value=String(fiveObelisk.y??678.5);
+    $('fiveWaveMethod').value=wave.method==='walk'?'walk':'blink';
+    $('fiveWaveRadius').value=String(wave.radius>=40&&wave.radius<=90?wave.radius:60);
+    $('fiveWaveEdge').value=String(wave.edgeClearance>=1&&wave.edgeClearance<=20?wave.edgeClearance:5);
+    $('fiveWaveBand').value=String(wave.standBand>=5&&wave.standBand<=40?wave.standBand:20);
+    $('fiveWaveCenter').value=String(wave.centerClearance>=2&&wave.centerClearance<=30?wave.centerClearance:10);
+    $('fiveWaveLeave').value=String(wave.leaveDistance>=3&&wave.leaveDistance<=25?wave.leaveDistance:10);
+    $('fiveWaveLeaveLimit').value=String(wave.leaveBlinkLimit>=1&&wave.leaveBlinkLimit<=6?wave.leaveBlinkLimit:2);
+    $('fiveLootWait').value=String(wave.lootWait>=1&&wave.lootWait<=120?wave.lootWait:8);
+    $('fiveLootPickup').value=String(((wave.lootPickupMs>=100&&wave.lootPickupMs<=3000?wave.lootPickupMs:300)/1000));
+    $('fivePortalX').value=fivePortal?String(fivePortal.x):'';
+    $('fivePortalY').value=fivePortal?String(fivePortal.y):'';
+    $('fiveTest').checked=!!o.fivewayTest;
+    $('fiveTestClean').checked=o.fivewayTestClean!==false;
+    $('fiveTestItems').checked=o.fivewayTestItems!==false;
+    $('fiveTestDevice').checked=o.fivewayTestDevice!==false;
+    $('fiveTestPortals').checked=o.fivewayTestPortals!==false;
+    $('fiveTestMap').checked=o.fivewayTestMap!==false;
+    loadCombat('mapper',o.mapperCombat,o);
+    loadCombat('mapRun',o.mapRunCombat,o);
+    loadCombat('simulacrum',o.simulacrumCombat,o);
+    loadCombat('fiveway',o.fivewayCombat,o);
+    applySimProfile();
+    applyFiveProfile();
+    paintSimKeep();
+    paintSim();
+    paintFiveKeep();
+    paintFive();
+    paintKeep();
+    (o.locked||[]).forEach(i=>locked.add(i)); paint();
+    loaded=true; $('apply').disabled=false; note();
+  }
+  $('zone').textContent=d.name||'Ожидание персонажа';
+  $('meta').textContent='Instance '+(d.instanceId??'—')+' · Hash '+(d.areaHash??'—')+' · Grid '+(d.x?.toFixed(1)??'—')+' / '+(d.y?.toFixed(1)??'—');
+  lastGrid=(d.x!=null&&d.y!=null)?{x:d.x,y:d.y}:null;
+  if($('simGrid')) $('simGrid').textContent=lastGrid?fmtPoint(lastGrid):'—';
+  if($('fiveGrid')) $('fiveGrid').textContent=lastGrid?fmtPoint(lastGrid):'—';
+  $('status').textContent=d.host===false?'Запущен старый режим. Закройте его и откройте run-platform.bat':d.status;
+  const report=d.report||{};
+  $('stats').textContent=[
+    report.map?('Карта '+report.map):'',
+    report.wave?('Волна '+report.wave+'/15'):'',
+    report.wavesCompleted!=null?('Пройдено волн '+report.wavesCompleted+'/15'):'',
+    report.totalWaves!=null?('Всего волн '+report.totalWaves):'',
+    report.waves!=null?('Волн 5way '+report.waves):'',
+    report.timer?('Таймер '+report.timer):'',
+    report.mapsStarted!=null?('Карт '+report.mapsCompleted+'/'+report.mapsStarted):'',
+    (report.kills!=null?('Убито '+report.kills):''),
+    (report.living!=null?('Живых '+report.living):(d.living!=null?('Монстров '+d.living):'')),
+    report.target?('Цель '+report.target):''
+  ].filter(Boolean).join(' · ');
+  const gems=(d.skillBar||[]).map(s=>s.gem||s.name).filter(Boolean);
+  const actor=(d.skills||[]).map(s=>s.name||('#'+s.id)).filter(Boolean);
+  const buffs=(d.buffs||[]).map(b=>b.name).filter(Boolean);
+  liveBuffs=d.buffs||[];
+  liveBuffStatus=d.playerStatus||'';
+  const buffKey=buffs.join('|')+'|'+liveBuffStatus;
+  if(buffKey!==liveBuffKey){ liveBuffKey=buffKey; refreshAuraSelects(); }
+  const vit=d.vitals||{};
+  const vitalText=v=>v&&v.max!=null?(v.current+'/'+v.max):'нет';
+  $('skillsSeen').textContent='Панель способностей: '+(gems.length?gems.join(', '):'гемы на панели не прочитаны')+
+    ' · ActorSkills: '+(actor.length?actor.join(', '):(d.playerStatus||'не подтверждены'))+
+    ' · баффы: '+(buffs.length?buffs.join(', '):(d.playerStatus||'не подтверждены'))+
+    ' · здоровье '+vitalText(vit.life)+' · мана '+vitalText(vit.mana)+' · энергощит '+vitalText(vit.shield);
+  const flasks=(d.flasks||[]).map(f=>{
+    const charge=f.charges!=null&&f.max!=null?(f.charges+'/'+f.max):'заряды не прочитаны';
+    return (f.slot||'')+' '+(f.name||f.path||'фласка')+' · '+charge;
+  });
+  if($('charStatus')) $('charStatus').textContent='Здоровье '+vitalText(vit.life)+' · мана '+vitalText(vit.mana)+
+    ' · энергощит '+vitalText(vit.shield)+' · '+(d.playerStatus||'баффы не подтверждены')+
+    (d.flaskStatus?' · '+d.flaskStatus:'');
+  if($('charBuffs')) $('charBuffs').textContent='Баффы: '+(buffs.length?buffs.map((name,i)=>buffLabel((d.buffs||[])[i])||name).join(', '):'нет подтверждённого списка');
+  if($('charFlasks')) $('charFlasks').textContent='Фласки: '+(flasks.length?flasks.join(' · '):(d.flaskStatus||'не прочитаны'));
+  $('data').textContent='Объекты '+(d.objects??0)+' · Надписи '+d.labels;
+  $('panels').textContent=d.panels||'Ожидание панелей';
+  $('offsets').textContent=d.offsets?('Оффсеты · '+d.offsets.source+' · slot '+d.offsets.slot+' · поколение '+d.offsets.generation):'';
+  const pct=d.total?100*d.visited/d.total:0; $('progress').value=pct;
+  $('percent').textContent=d.total?'Исследовано '+pct.toFixed(2)+'%':'Исследование выключено или карта загружается';
+ }catch{$('status').textContent='Нет связи с ядром'; offline=true}
+ finally{paintMaps();setTimeout(poll,500)}
+}
+$('atlasFilter').oninput=paintAtlas;
+$('cleanFolderPick').onchange=()=>{ $('cleanFolder').value=$('cleanFolderPick').value; };
+$('cleanTabPick').onchange=()=>{ if($('cleanTabPick').value) $('cleanTab').value=$('cleanTabPick').value; };
+$('cleanStash').onchange=paintMaps;
+$('mapTabPick').onchange=()=>{ if($('mapTabPick').value && $('mapTabPick').value!=='__manual') $('mapTab').value=$('mapTabPick').value; };
+$('mapFolderPick').onchange=()=>{ storeProfile(); };
+$('mapStash').onchange=()=>{ storeProfile(); paintMaps(); };
+$('mapSource').onchange=()=>{ toggleLaunchFields(); storeProfile(); paintMaps(); };
+$('mapSection').onchange=storeProfile;
+$('runKind').onchange=()=>{ storeProfile(); runKind=$('runKind').value; applyProfile(runKind); paintMaps(); };
+$('extraOn').onchange=()=>{ toggleLaunchFields(); storeProfile(); paintTakeOrder(); paintMaps(); };
+$('extraFolderPick').onchange=()=>{ $('extraFolder').value=$('extraFolderPick').value; storeProfile(); paintMaps(); };
+$('extraTabPick').onchange=()=>{
+  const name=$('extraTabPick').value;
+  if(!name) return;
+  const folders=[...$('extraFolderPick').options].map(o=>o.value);
+  if(!$('extraFolder').value.trim() && folders.includes(name)){
+    $('extraFolder').value=name; $('extraFolderPick').value=name; $('extraTab').value='';
+  }else $('extraTab').value=name;
+  storeProfile(); paintMaps();
+};
+$('extraStash').onchange=()=>{ storeProfile(); paintMaps(); };
+$('extraTab').onchange=()=>{ storeProfile(); paintMaps(); };
+$('extraFolder').onchange=storeProfile;
+$('stash').onchange=paintMaps;
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const data=payload();
+  if(data.inventory&&!data.tab){$('save').textContent='Укажите вкладку для очистки инвентаря'; show('plugins'); return}
+  if(data.mode==='mapRun'&&!data.cleanTab){$('save').textContent='Укажите вкладку очистки для запуска карты'; show('mapRun'); return}
+  if(data.mode==='simulacrum'&&!data.simulacrumCleanTab){$('save').textContent='Укажите вкладку очистки для Simulacrum'; show('simulacrum'); return}
+  if(data.mode==='fiveway'&&!data.fivewayCleanTab){$('save').textContent='Укажите вкладку очистки для 5way'; show('fiveway'); return}
+  if(data.mode==='fiveway'&&((data.fivewayProfile||{}).items||[]).length<(data.fivewayTakeCount||5)){$('save').textContent='Укажите предметы 5way не меньше числа взятия'; show('fiveway'); return}
+  if(data.mode==='fiveway'&&!fiveWaveReady()){$('save').textContent=fiveWaveError(); show('fiveway'); return}
+  const run=data[$('runKind').value==='simulacrum'?'simulacrumProfile':$('runKind').value==='fiveway'?'fivewayProfile':$('runKind').value==='bossRush'?'bossRushProfile':'mapProfile'];
+  if(data.mode==='mapRun'&&$('extraOn').checked&&(!run.extraItem||(!run.extraTab&&!run.extraFolder))){$('save').textContent='Укажите вкладку или папку и предмет для дополнительного предмета'; show('mapRun'); return}
+  const sim=data.simulacrumProfile||{};
+  if(data.mode==='simulacrum'&&sim.extraItem&&(!sim.extraTab&&!sim.extraFolder)){$('save').textContent='Укажите вкладку или папку и предмет для дополнительного предмета'; show('simulacrum'); return}
+  const five=data.fivewayProfile||{};
+  if(data.mode==='fiveway'&&$('fiveExtraOn').checked&&(!five.extraItem||(!five.extraTab&&!five.extraFolder))){$('save').textContent='Укажите вкладку или папку и Portal Scroll для дополнительного предмета'; show('fiveway'); return}
+  if(data.mode==='simulacrum'&&!(data.simulacrumPortals||[]).length){$('save').textContent='Укажите хотя бы одно название карты над порталом'; show('simulacrum'); return}
+  if(data.mode==='simulacrum'&&(data.simulacrumLayouts||[]).some(m=>!m.npc||!m.loot||!(m.explore||[]).length)){$('save').textContent='Укажите координаты для каждой карты из списка порталов'; show('simulacrum'); return}
+  await saveNow();
+};
+$('form').addEventListener('input',queueSave);
+$('form').addEventListener('change',queueSave);
+$('form').addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(button && button.type!=='submit') setTimeout(queueSave,0);
+});
+async function command(action){
+  try{
+    if(action==='test') $('state').value='simulacrum';
+    if(action==='testFiveway') $('state').value='fiveway';
+    const data=payload();
+    if(action==='testFiveway'){
+      if(!data.fivewayTest){$('save').textContent='Включите тест на вкладке 5way'; show('fiveway'); return}
+      if(!data.fivewayTestClean&&!data.fivewayTestItems&&!data.fivewayTestDevice&&!data.fivewayTestPortals&&!data.fivewayTestMap){$('save').textContent='Отметьте хотя бы один шаг теста'; show('fiveway'); return}
+      if(data.fivewayTestClean&&!data.fivewayCleanTab){$('save').textContent='Укажите вкладку очистки для 5way'; show('fiveway'); return}
+      if(data.fivewayTestItems&&((data.fivewayProfile||{}).items||[]).length<(data.fivewayTakeCount||5)){$('save').textContent='Укажите предметы 5way не меньше числа взятия'; show('fiveway'); return}
+      if(data.fivewayTestItems&&$('fiveExtraOn').checked&&(!(data.fivewayProfile||{}).extraItem||(!(data.fivewayProfile||{}).extraTab&&!(data.fivewayProfile||{}).extraFolder))){$('save').textContent='Укажите вкладку или папку и Portal Scroll для дополнительного предмета'; show('fiveway'); return}
+      if(data.fivewayTestMap&&!fiveWaveReady()){$('save').textContent=fiveWaveError(); show('fiveway'); return}
+      action='test';
+    }else if(action==='test'){
+      if(!data.simulacrumTest){$('save').textContent='Включите тест на вкладке Simulacrum'; show('simulacrum'); return}
+      if(!data.simulacrumTestClean&&!data.simulacrumTestItems&&!data.simulacrumTestDevice&&!data.simulacrumTestPortals&&!data.simulacrumTestMap){$('save').textContent='Отметьте хотя бы один шаг теста'; show('simulacrum'); return}
+      if(data.simulacrumTestClean&&!data.simulacrumCleanTab){$('save').textContent='Укажите вкладку очистки для Simulacrum'; show('simulacrum'); return}
+      if((data.simulacrumTestPortals||data.simulacrumTestMap)&&!(data.simulacrumPortals||[]).length){$('save').textContent='Укажите хотя бы одно название карты над порталом'; show('simulacrum'); return}
+      if(data.simulacrumTestMap&&(data.simulacrumLayouts||[]).some(m=>!m.npc||!m.loot||!(m.explore||[]).length)){$('save').textContent='Укажите координаты для каждой карты из списка порталов'; show('simulacrum'); return}
+    }else{
+      if(data.mode==='mapRun'&&!data.cleanTab){$('save').textContent='Укажите вкладку очистки для запуска карты'; show('mapRun'); return}
+      if(data.mode==='simulacrum'&&!data.simulacrumCleanTab){$('save').textContent='Укажите вкладку очистки для Simulacrum'; show('simulacrum'); return}
+      if(data.mode==='simulacrum'&&!(data.simulacrumPortals||[]).length){$('save').textContent='Укажите хотя бы одно название карты над порталом'; show('simulacrum'); return}
+      if(data.mode==='simulacrum'&&(data.simulacrumLayouts||[]).some(m=>!m.npc||!m.loot||!(m.explore||[]).length)){$('save').textContent='Укажите координаты для каждой карты из списка порталов'; show('simulacrum'); return}
+      if(data.mode==='fiveway'&&!data.fivewayCleanTab){$('save').textContent='Укажите вкладку очистки для 5way'; show('fiveway'); return}
+      if(data.mode==='fiveway'&&((data.fivewayProfile||{}).items||[]).length<(data.fivewayTakeCount||5)){$('save').textContent='Укажите предметы 5way не меньше числа взятия'; show('fiveway'); return}
+      if(data.mode==='fiveway'&&$('fiveExtraOn').checked&&(!(data.fivewayProfile||{}).extraItem||(!(data.fivewayProfile||{}).extraTab&&!(data.fivewayProfile||{}).extraFolder))){$('save').textContent='Укажите вкладку или папку и Portal Scroll для дополнительного предмета'; show('fiveway'); return}
+      if(data.mode==='fiveway'&&!fiveWaveReady()){$('save').textContent=fiveWaveError(); show('fiveway'); return}
+    }
+    if(!await saveNow()) throw Error();
+    const r=await fetch('/api/platform/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+    if(!r.ok) throw Error();
+    $('save').textContent=action==='stop'?'Команда остановки отправлена':action==='test'?'Тест принят · переключитесь в окно игры':'Запуск принят · переключитесь в окно игры';
+  }catch{$('save').textContent='Не удалось отправить команду'}
+}
+$('start').onclick=()=>command('start');
+$('halt').onclick=()=>command('stop');
+$('simTestStart').onclick=()=>command('test');
+$('fiveTestStart').onclick=()=>command('testFiveway');
+$('fiveObeliskAdd').onclick=()=>{
+  if(!lastGrid) return;
+  fiveObelisk={x:lastGrid.x,y:lastGrid.y};
+  $('fiveObeliskX').value=String(lastGrid.x);
+  $('fiveObeliskY').value=String(lastGrid.y);
+  paintFive();
+};
+$('fiveObeliskX').onchange=$('fiveObeliskY').onchange=()=>{
+  fiveObelisk={x:Number($('fiveObeliskX').value)||678.5,y:Number($('fiveObeliskY').value)||678.5};
+  paintFive();
+};
+$('fiveWaveMethod').onchange=()=>{ paintFive(); paintCombat('fiveway'); };
+$('fivePortalAdd').onclick=()=>{
+  if(!lastGrid) return;
+  fivePortal={x:lastGrid.x,y:lastGrid.y};
+  $('fivePortalX').value=String(lastGrid.x);
+  $('fivePortalY').value=String(lastGrid.y);
+  paintFive();
+};
+$('fivePortalDel').onclick=()=>{
+  fivePortal=null;
+  $('fivePortalX').value='';
+  $('fivePortalY').value='';
+  paintFive();
+};
+$('fivePortalX').onchange=$('fivePortalY').onchange=()=>{
+  const x=Number($('fivePortalX').value), y=Number($('fivePortalY').value);
+  fivePortal=Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;
+  paintFive();
+};
+$('fiveCleanFolderPick').onchange=()=>{ $('fiveCleanFolder').value=$('fiveCleanFolderPick').value; };
+$('fiveCleanTabPick').onchange=()=>{ if($('fiveCleanTabPick').value) $('fiveCleanTab').value=$('fiveCleanTabPick').value; };
+$('fiveCleanStash').onchange=paintMaps;
+$('fiveTabPick').onchange=()=>{ if($('fiveTabPick').value && $('fiveTabPick').value!=='__manual') $('fiveTab').value=$('fiveTabPick').value; storeFiveProfile(); };
+$('fiveFolderPick').onchange=()=>{ $('fiveFolder').value=$('fiveFolderPick').value; storeFiveProfile(); };
+$('fiveStash').onchange=()=>{ storeFiveProfile(); paintMaps(); };
+$('fiveTab').onchange=storeFiveProfile;
+$('fiveFolder').onchange=storeFiveProfile;
+$('fiveTakeCount').onchange=storeFiveProfile;
+$('fiveExtraOn').onchange=()=>{ toggleFiveLaunchFields(); storeFiveProfile(); paintMaps(); };
+$('fiveExtraFolderPick').onchange=()=>{ $('fiveExtraFolder').value=$('fiveExtraFolderPick').value; storeFiveProfile(); paintMaps(); };
+$('fiveExtraTabPick').onchange=()=>{
+  const name=$('fiveExtraTabPick').value;
+  if(!name) return;
+  const folders=[...$('fiveExtraFolderPick').options].map(o=>o.value);
+  if(!$('fiveExtraFolder').value.trim() && folders.includes(name)){
+    $('fiveExtraFolder').value=name; $('fiveExtraFolderPick').value=name; $('fiveExtraTab').value='';
+  }else $('fiveExtraTab').value=name;
+  storeFiveProfile(); paintMaps();
+};
+$('fiveExtraStash').onchange=()=>{ storeFiveProfile(); paintMaps(); };
+$('fiveExtraTab').onchange=()=>{ storeFiveProfile(); paintMaps(); };
+$('fiveExtraFolder').onchange=storeFiveProfile;
+$('fiveAtlasFilter').oninput=paintFiveAtlas;
+$('simPortalAdd').onclick=()=>{
+  const name=$('simPortalName').value.trim();
+  if(!name||simPortals.includes(name)||simPortals.length>=16) return;
+  simPortals.push(name); layoutOf(name); $('simPortalName').value=''; paintSim();
+};
+$('simLayoutMap').onchange=paintSim;
+$('simNpcAdd').onclick=()=>{ if(lastGrid&&simPortals.length){ currentLayout().npc={x:lastGrid.x,y:lastGrid.y}; paintSim(); } };
+$('simNpcDel').onclick=()=>{ if(simPortals.length){ currentLayout().npc=null; paintSim(); } };
+$('simLootAdd').onclick=()=>{ if(lastGrid&&simPortals.length){ currentLayout().loot={x:lastGrid.x,y:lastGrid.y}; paintSim(); } };
+$('simLootDel').onclick=()=>{ if(simPortals.length){ currentLayout().loot=null; paintSim(); } };
+$('simExploreAdd').onclick=()=>{ if(lastGrid&&simPortals.length&&currentLayout().explore.length<32){ currentLayout().explore.push({x:lastGrid.x,y:lastGrid.y}); paintSim(); } };
+$('simCleanFolderPick').onchange=()=>{ $('simCleanFolder').value=$('simCleanFolderPick').value; };
+$('simCleanTabPick').onchange=()=>{ if($('simCleanTabPick').value) $('simCleanTab').value=$('simCleanTabPick').value; };
+$('simCleanStash').onchange=paintMaps;
+$('simTabPick').onchange=()=>{ if($('simTabPick').value && $('simTabPick').value!=='__manual') $('simTab').value=$('simTabPick').value; storeSimProfile(); };
+$('simFolderPick').onchange=storeSimProfile;
+$('simStash').onchange=()=>{ storeSimProfile(); paintMaps(); };
+$('simSource').onchange=()=>{ toggleSimLaunchFields(); storeSimProfile(); paintMaps(); };
+$('simExtraOn').onchange=()=>{ toggleSimLaunchFields(); storeSimProfile(); paintSimTakeOrder(); paintMaps(); };
+$('simExtraFolderPick').onchange=()=>{ $('simExtraFolder').value=$('simExtraFolderPick').value; storeSimProfile(); paintMaps(); };
+$('simExtraTabPick').onchange=()=>{
+  const name=$('simExtraTabPick').value;
+  if(!name) return;
+  const folders=[...$('simExtraFolderPick').options].map(o=>o.value);
+  if(!$('simExtraFolder').value.trim() && folders.includes(name)){
+    $('simExtraFolder').value=name; $('simExtraFolderPick').value=name; $('simExtraTab').value='';
+  }else $('simExtraTab').value=name;
+  storeSimProfile(); paintMaps();
+};
+$('simExtraStash').onchange=()=>{ storeSimProfile(); paintMaps(); };
+$('simExtraTab').onchange=()=>{ storeSimProfile(); paintMaps(); };
+$('simExtraFolder').onchange=storeSimProfile;
+$('simAtlasFilter').oninput=paintSimAtlas;
+$('simTestPick').onchange=()=>{
+  const id={clean:'simTestClean',items:'simTestItems',device:'simTestDevice',portals:'simTestPortals',map:'simTestMap'}[$('simTestPick').value];
+  if(id) $(id).checked=!$(id).checked;
+};
+toggleLaunchFields();
+toggleSimLaunchFields();
+toggleFiveLaunchFields();
+paintSim();
+paintFive();
+paintAllCombat();
+paintSimKeep();
+paintFiveKeep();
+paintFiveWanted();
+paintFiveExtraPick();
+paintSimTakeOrder();
+paintKeep();
+paintTakeOrder();
+poll();
+</script>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE 1 · Интерфейс и предметы</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1450px;padding:24px;color-scheme:dark;background:#100f0e;color:#f5ead5;font:15px/1.5 "Segoe UI",sans-serif;accent-color:#73d6bc}
+header,nav,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}a,strong,summary{color:#efc783}a{text-decoration:none}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:10px 0}h2{font-size:21px}p,small,code{color:#bdb19e}small,code{display:block;overflow-wrap:anywhere}code{font-size:12px}
+section,details{border:1px solid #42382e;border-radius:10px;padding:16px;background:#1a1816;margin:14px 0}
+button,select,input{font:inherit;background:#110f0d;padding:7px 11px;border:1px solid #554737;color:inherit;border-radius:6px;max-width:100%}
+button,summary,select,input[type=checkbox],input[type=color]{cursor:pointer}button:hover,button.on{background:#403323;border-color:#ceac75}
+button.on{color:#ffdc9e}input[type=checkbox]{width:17px;height:17px;vertical-align:middle}input[type=color]{padding:2px;width:44px}
+input[type=number]{width:85px}#styles,.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#styles label{flex:1}.grid article{padding:10px;background:#100f0e;border-radius:6px;overflow-wrap:anywhere}.grid b{color:#83dfc1}
+#search{flex:1;min-width:180px}.scroll{overflow:auto;max-height:65vh}table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid #393129;vertical-align:top}th{position:sticky;top:0;background:#26221e;white-space:nowrap}td{overflow-wrap:anywhere;min-width:88px}tr:hover{background:#262220}
+.yes,#save{color:#82e2bf}.no{color:#aca193}.unknown,#warn{color:#f6ae78}.spacer{flex:1}
+#chips{margin:14px 0}#chips button{font-size:13px}summary{cursor:pointer}#status{color:#efd7ad}
+@media(max-width:650px){body{padding:10px}section{padding:10px}h1{font-size:25px}}
+.cell{background:#19352f;border-color:#438c7d}.cell:hover,.cell:focus-visible{outline:2px solid #ffcf85;background:#53402c}
+#tip,dialog{background:#070707;color:#c9c3b7;box-shadow:0 8px 35px #000b;padding:0;border:0;border-radius:0;max-height:90vh;width:min(430px,95vw);overflow:auto}
+#tip{position:fixed;pointer-events:none;z-index:10;font-size:15px}dialog::backdrop{background:#000a}
+#card{width:min(500px,95vw)}#card footer{padding:12px}#card button{display:block;margin:10px auto 0}
+.Unique{--ink:#ef924c}.Magic{--ink:#9292ff}.Rare{--ink:#ffff77}.Normal{--ink:#ddd}.Gem{--ink:#36d9b6}.Currency,.Unknown{--ink:#ccba91}
+.info{text-align:center;overflow-wrap:anywhere;border:1px solid var(--ink);padding:3px;background:linear-gradient(120deg,#161411,#070707 50%)}
+.nameplate{position:relative;padding:9px 28px;color:var(--ink);font:21px/1.25 Georgia,serif;background:linear-gradient(90deg,#0009,transparent,#0009),color-mix(in srgb,var(--ink) 22%,#100e0c);border-block:1px solid var(--ink);text-shadow:0 2px 2px black}
+.nameplate:before,.nameplate:after{content:"◈";position:absolute;top:50%;transform:translateY(-50%);font-size:24px}.nameplate:before{left:5px}.nameplate:after{right:5px}
+.info img{display:block;width:96px;height:96px;object-fit:contain;margin:8px auto 0}
+.band{padding:7px 12px}.band+.band:before{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,var(--ink),transparent);margin:-7px auto 7px;width:75%}
+.affix{color:#9898ff}.gems{color:#53ccb2}.origin{color:#b3aa9c;font-size:12px}.unidentified{color:#f66}
+.cell{border-color:var(--ink);background:#191819;color:var(--ink)}
+.modline{white-space:pre-line;margin:3px auto}.modline .raw{font:13px/1.45 Consolas,monospace;color:#d1c7bb}.tier{display:inline-block;margin-right:7px;border:1px solid #756d94;border-radius:4px;padding:0 5px;font:12px/19px Consolas,monospace;color:#c6c4ff}.tier.best{color:#fed686;border-color:#9d7331;background:#342814}.modgroup{color:#b0a895;margin-bottom:5px;font-size:13px}
+</style>
+<header><nav><a href="/">← Радар</a><a href="/plugins">Плагины</a></nav><span id="save" role="status">Подключение…</span></header>
+<h1>Интерфейс и предметы</h1>
+<section>
+<div class="row"><label><input type="checkbox" id="enabled" disabled> Читать панели игры</label>
+<label>Интервал, мс <input type="number" min="150" max="3000" step="50" id="interval"></label>
+<span class="spacer"></span><button id="pause">Пауза просмотра</button><button id="dump" disabled>Сохранить JSON</button></div>
+<p id="status">Ожидание снимка</p><small id="warn"></small>
+<div id="chips" class="row"></div>
+<small>Экспериментальный режим. Переключитесь в игру и откройте окно. При возврате в браузер сохраняется последний снимок. JSON может содержать текст диалогов, названия вкладок и предметов.</small>
+</section>
+<details><summary>Рамки в игре и калибровка</summary>
+<p>Галочка включает рамки группы. Справа — цвет и толщина в пикселях. Подсветка панелей не участвует в F6 и F7.</p>
+<div id="styles"></div>
+<p><label><input id="atlasNodes" type="checkbox"> Узлы Atlas / Map Device</label> · требуется галочка окна Atlas. <label>Масштаб полотна, % <input type="number" id="atlasZoom" min="25" max="150" step="1"></label></p>
+<p>Окна с подсветкой</p><div class="row" id="windowList"></div>
+<hr><div class="row"><label>Позиции <select id="absolute"><option value="0">От родителя</option><option value="1">От окна игры</option></select></label>
+<label>Поле видимости <select id="flags"></select></label></div>
+<p id="flagsInfo"></p><small>Сравните IsVisible с открытым и закрытым инвентарём. True учитывает родителей. Знак ? означает, что состояние не удалось прочитать. При неверных рамках попробуйте другую систему координат. Кандидаты поля флагов зависят от версии игры.</small>
+</details>
+<section>
+<nav id="modes"><button data-mode="items" class="on">Предметы</button><button data-mode="gear">Экипировка</button><button data-mode="tabs">Вкладки и папки</button><button data-mode="atlas">Узлы Atlas</button><button data-mode="ui">Все элементы</button><button data-mode="player">Баффы и умения</button></nav>
+<div id="filters" class="row" style="margin:16px 0"><select id="panel"><option value="">Все окна</option></select>
+<select id="visibility"><option value="">Любая видимость</option><option value="true">IsVisible True</option><option value="false">IsVisible False</option><option value="?">Неизвестно</option></select>
+<input type="search" placeholder="Имя, гем, путь, Metadata…" id="search"></div>
+<label><input type="checkbox" id="pictures" checked> Иконки PoEDB при наведении</label>
+<small>Браузер запрашивает картинку по пути Art/2DItems. Для полностью автономной работы отключите иконки. Нажмите на предмет, чтобы открыть карточку целиком.</small>
+<small id="refstatus"></small><div id="tip" hidden></div><dialog id="card"><div id="full"></div>
+<footer><div id="rawmods"></div><code id="meta"></code><code id="art"></code><button onclick="this.closest('dialog').close()">Закрыть</button></footer></dialog>
+<div id="layouts"></div><p id="summary"></p><div id="content"></div><div class="row" id="pager"><button id="prev">←</button><span id="page"></span><button id="next">→</button></div>
+</section>
+<script>
+const $=s=>document.getElementById(s), el=(tag,text,cls)=>{let e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+let options,snap,paused=false,mode='items',page=0,serial=0,queue=Promise.resolve(),lastTime='';
+const kinds={panel:'Окна',slot:'Слоты',item:'Предметы',text:'Тексты',tab:'Вкладки',subtab:'Подвкладки',switch:'Переключатели',map:'Waypoint · цвет и толщина также для Atlas',page:'Содержимое вкладок',node:'Другие элементы'};
+const panels=['Inventory','Stash','Guild Stash','NPC','Rewards','Purchase','Atlas','Waypoint','League','Affinities','Skills'];
+const hex=x=>'0x'+x.toString(16).toUpperCase(),vis=v=>v==null?'?':v?'True':'False',tone=v=>v==null?'unknown':v?'yes':'no';
+function save(){
+ if(!options)return;
+ const id=++serial,body=JSON.stringify(options);
+ $('save').textContent='Сохранение…';
+ queue=queue.then(async()=>{try{
+  const r=await fetch('/api/panels',{method:'POST',headers:{'Content-Type':'application/json'},body});
+  if(!r.ok)throw Error();if(id===serial)$('save').textContent='Сохранено';
+ }catch{if(id===serial)$('save').textContent='Не удалось сохранить настройки'}});
+}
+function init(data){
+ options=data;
+ $('atlasNodes').checked=data.atlasNodes;
+ $('atlasNodes').onchange=()=>{options.atlasNodes=$('atlasNodes').checked;save()};
+ $('save').textContent='Подключено';
+ for(const p of panels){
+  $('panel').add(new Option(p,p));
+  const label=el('label'),box=el('input');box.type='checkbox';box.checked=!options.muted.includes(p);
+  box.onchange=()=>{options.muted=options.muted.filter(n=>n!==p);if(!box.checked)options.muted.push(p);save()};
+  label.append(box,' '+p);$('windowList').append(label);
+ }
+ $('flags').add(new Option('Автоматически',0));
+ for(let i=256;i<=608;i+=4)$('flags').add(new Option(hex(i),i));
+ for(const key of ['enabled','interval','flags','absolute','atlasZoom']){
+  const input=$(key);input.disabled=false;
+  if(key==='enabled')input.checked=options.enabled;else input.value=+options[key];
+  input.onchange=()=>{
+   if(key==='atlasZoom')input.value=Math.max(25,Math.min(150,Math.round(+input.value||50)));
+   if(key==='interval')input.value=Math.max(150,Math.min(3000,Math.round(+input.value||350)));
+   options[key]=key==='enabled'?input.checked:key==='absolute'?!!+input.value:+input.value;save();
+  }
+ }
+ for(const [k,label] of Object.entries(kinds)){
+  const s=options.styles[k],box=el('div',null,'row'),check=el('input'),color=el('input'),size=el('select'),name=el('label');
+  check.type='checkbox';check.checked=s.visible;name.append(check,' '+label);color.type='color';color.value=s.color;
+  for(let i=1;i<=5;i++)size.add(new Option(i+' px',i));size.value=s.size;
+  check.onchange=color.onchange=size.onchange=()=>{s.visible=check.checked;s.color=color.value;s.size=+size.value;save()};
+  box.append(name,color,size);$('styles').append(box);
+ }
+}
+function effectCards(){
+ $('summary').textContent='Поля компонентов требуют проверки. '+(snap?.playerStatus||'');
+ const grid=el('div',null,'grid');
+ for(const b of snap?.buffs||[]){
+  let c=el('article');c.append(el('b',b.name),el('small','Заряды? '+(b.charges??'—')+' · Осталось? '+(b.seconds==null?'—':b.seconds.toFixed(1)+' с')));grid.append(c)
+ }
+ for(const s of snap?.skills||[]){
+  const c=el('article');c.append(el('strong',s.name),el('small','Умение #'+s.id+' · Использований? '+(s.uses??'—')));grid.append(c)
+ }
+ if(!grid.childElementCount)grid.append(el('p','Нет подтверждённых записей. Пустой список не доказывает отсутствие эффектов.'));
+ $('content').replaceChildren(grid)
+}
+const coord=n=>n.column==null?'': ' · X '+n.column+' Y '+n.row+' · '+n.columns+'×'+n.rows;
+function toneFor(it){
+ return it.properties?.rarity||(it.gem?'Gem':it.path.startsWith('Metadata/Items/Currency/')?'Currency':'Unknown')
+}
+function artwork(it){
+ const key=it.icon?.replace(/\.(?:dds|webp|png)$/i,'');
+ if(!key||!/^Art\/2DItems\/(?:[\w '-]+\/)*[\w '-]+$/.test(key)||!$('pictures').checked)return null;
+ const img=el('img');img.alt='';img.referrerPolicy='no-referrer';
+ img.onerror=()=>img.remove();
+ img.src='https://cdn.poedb.tw/image/'+key.split('/').map(encodeURIComponent).join('/')+'.webp';
+ return img
+}
+// The local resource holds static rules, never item instances or player data.
+let reference=null;
+const families=new Map();
+async function loadReference(){
+ try{
+  const response=await fetch('/api/affixes');
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  for(const family of data.families)for(const [key] of family)families.set(key,family);
+  reference=data;
+  $('refstatus').textContent='Справочник PoE1 '+data.version+' · T1 — высший расчётный тир для базы. Для особых свойств и неоднозначных групп тир не указан.';
+ }catch{
+  $('refstatus').textContent='Справочник недоступен. Для неизвестных свойств показаны ключи и значения.';
+ }
+}
+function estimateTier(it,mod){
+ if(mod.vector!==0xD8)return null;
+ const family=families.get(mod.id),tags=reference?.bases[it.path];
+ if(!family||!Array.isArray(tags))return null;
+ // The first matching spawn weight wins, including a zero-weight exclusion.
+ const allowed=family.filter(([,level,weights])=>weights.find(([tag])=>tags.includes(tag))?.[1]===1);
+ const rank=allowed.findIndex(([key])=>key===mod.id);
+ if(rank<0||allowed.length<2||new Set(allowed.map(r=>r[1])).size!==allowed.length)return null;
+ return rank+1
+}
+function formatStat(raw,fmt,handlers){
+ let n=raw;
+ if(fmt==='ignore')return '';
+ if(!Number.isFinite(n))return null;
+ for(const op of handlers){
+  switch(op){
+   case 'negate':n=-n;break;
+   case 'double':n*=2;break;
+   case 'negate_and_double':n*=-2;break;
+   case 'divide_by_one_hundred':n/=100;break;
+   case 'divide_by_ten_1dp_if_required':case 'locations_to_metres':n/=10;break;
+   case 'milliseconds_to_seconds':case 'milliseconds_to_seconds_2dp_if_required':n/=1000;break;
+   case 'per_minute_to_per_second':case 'per_minute_to_per_second_2dp_if_required':n/=60;break;
+   default:return null
+  }
+ }
+ return (fmt==='+#'&&n>=0?'+':'')+Number(n.toFixed(3)).toLocaleString('ru-RU',{useGrouping:false})
+}
+function translatedMod(mod){
+ const parts=reference?.translations[mod.id];
+ if(!Array.isArray(parts))return null;
+ const lines=[];
+ for(const [offset,index] of parts){
+  let text=null;
+  for(const [template,args] of reference.templates[index]){
+   const values=[];
+   if(!args.every(([lo,hi,fmt,ops],i)=>{
+    const n=mod.values?.[offset+i];
+    if(n==null||(lo!=null&&n<lo)||(hi!=null&&n>hi))return false;
+    const value=formatStat(n,fmt,ops);
+    values.push(value);return value!=null
+   }))continue;
+   const line=template.replace(/\{(\d+)\}/g,(token,i)=>values[i]??token);
+   if(!line||/[{}]/.test(line))continue;
+   text=line;break
+  }
+  if(!text)return null;
+  lines.push(text)
+ }
+ return lines.join('\n')
+}
+function modLine(it,mod){
+ const text=translatedMod(mod)||affixText(mod);
+ const line=el('div',null,'modline');
+ const tier=estimateTier(it,mod);
+ if(tier){
+  const badge=el('span','T'+tier,'tier'+(tier===1?' best':''));
+  badge.title='Расчёт по группе и базе предмета, без ограничения уровнем предмета';
+  line.append(badge)
+ }
+ const label=el('span',text||mod.id+' · '+(mod.values?.join(' / ')||'—'),text?'':'raw');
+ label.title=mod.id;line.append(label);
+ return line
+}
+function affixText(mod){
+ const [a,b]=mod.values||[];
+ const id=mod.id.replace(/\d+$/,'');
+ const stats={Strength:'силе',Dexterity:'ловкости',Intelligence:'интеллекту',IncreasedLife:'максимуму здоровья',IncreasedMana:'максимуму маны',HybridDexInt:'ловкости и интеллекту',HybridStrInt:'силе и интеллекту',HybridStrDex:'силе и ловкости'};
+ if(a!=null&&Object.hasOwn(stats,id))return (a>=0?'+':'')+a+' к '+stats[id];
+ if(a!=null){
+  const resist={FireResist:'огню',ColdResist:'холоду',LightningResist:'молнии',ChaosResist:'хаосу'};
+  if(Object.hasOwn(resist,id))return (a>=0?'+':'')+a+'% к сопротивлению '+resist[id];
+  const percent={MovementVelocity:'скорости передвижения',StunRecovery:'восстановления после оглушения и блока',LocalIncreasedPhysicalDamageReductionRatingPercent:'брони',LocalIncreasedEvasionRatingPercent:'уклонения'};
+  if(Object.hasOwn(percent,id))return Math.abs(a)+'% '+(a<0?'снижения ':'увеличения ')+percent[id];
+  if(/^StrengthUnique/.test(mod.id))return '+'+a+' к силе';
+  if(/^DexterityUnique/.test(mod.id))return '+'+a+' к ловкости';
+  if(/^IntelligenceUnique/.test(mod.id))return '+'+a+' к интеллекту';
+  if(mod.id==='AllResistancesUnique__26')return '+'+a+'% ко всем сопротивлениям стихиям';
+  if(mod.id==='LocalMaimOnHit2HImplicit_1')return a+'% шанс нанести увечье при попадании';
+  if(mod.id==='LocalReducedAttackSpeedUnique__2')return Math.abs(a)+'% снижения скорости атаки';
+  if(mod.id==='LocalIncreasedPhysicalDamagePercentUnique__22')return a+'% увеличения физического урона';
+ }
+ const element={Fire:'огнём',Cold:'холодом',Lightning:'молнией',Physical:'физического',Chaos:'хаосом'};
+ const match=/^Added(Fire|Cold|Lightning|Physical|Chaos)Damage$/.exec(id);
+ if(match&&a!=null&&b!=null)return 'Добавляет '+a+'–'+b+' '+(match[1]==='Physical'?'физического урона':'урона '+element[match[1]])+' к атакам';
+ return null
+}
+function affixGroups(mods){
+ const groups=new Map([
+  ['Собственные свойства',[]],['Префиксы',[]],['Суффиксы',[]],
+  ['Другие явные свойства',[]],['Зачарования',[]],['Прочие свойства',[]]
+ ]);
+ for(const mod of mods){
+  const type=reference?.affixTypes?.[mod.id];
+  let name='Прочие свойства';
+  if(mod.vector===0xC0)name='Собственные свойства';
+  if(mod.vector===0xF0)name='Зачарования';
+  if(mod.vector===0xD8)name=type==='prefix'?'Префиксы':type==='suffix'?'Суффиксы':'Другие явные свойства';
+  groups.get(name).push(mod)
+ }
+ return [...groups].filter(([,items])=>items.length)
+}
+function describe(n){
+ const it=n.item,p=it.properties,path=it.path.split('/'),info=el('div',null,'info '+toneFor(it));
+ const head=el('div',null,'nameplate');
+ if(p?.title&&p.title!==it.name)head.append(el('div',p.title));
+ head.append(el('div',it.name));info.append(head);
+ const image=artwork(it);if(image)info.append(image);
+ function block(lines,style=''){
+  const group=el('div',null,'band '+style);
+  for(const line of lines.filter(Boolean))group.append(el('div',line));
+  if(group.childElementCount)info.append(group)
+ }
+ block([path.slice(2,-1).join(' / '),p?.rarity,
+  it.stack!=null?'Количество · '+it.stack:'',
+  it.quality!=null?'Качество · +'+it.quality+'%':'']);
+ const w=p?.weapon;
+ if(w)block(['Базовый физический урон · '+w.min+'–'+w.max,'Шанс критического удара · '+(w.critical/100).toFixed(2)+'%','Атак в секунду · '+(1000/w.attackMs).toFixed(2)]);
+ block([p?.level?'Уровень предмета · '+p.level:'',p?.required?'Требуется уровень '+p.required:'']);
+ if(p?.identified===false)block(['Не опознано'],'unidentified');
+ else if(p?.affixes?.length){
+  for(const [name,mods] of affixGroups(p.affixes)){
+   const band=el('div',null,'band affix');
+   band.append(el('div',name,'modgroup'),...mods.map(mod=>modLine(it,mod)));
+   info.append(band)
+  }
+ }
+ block([it.gem,...it.gems].filter(Boolean).map(g=>(g.socket>=0?'Гнездо '+g.socket+' · '+g.name+' · ':'')+'ур. '+(g.level??'?')+' · опыт '+(g.experience??'—')),'gems');
+ block([p?.status,n.panel+(n.slot?' · '+n.slot:'')+coord(n)],'origin');
+ return info
+}
+function tabLabels(nodes,prefix,visual){
+ const buttons=nodes.filter(x=>x.path.startsWith(prefix)&&/^\d+$/.test(x.path.slice(prefix.length)));
+ const labels=[];
+ for(const b of buttons){
+  const children=nodes.filter(x=>x.path.startsWith(b.path+'/'));
+  if(visual&&!children.length)continue;
+  const label=children.find(x=>x.path===b.path+'/0/1'&&x.text)??[...children,b].filter(x=>x.text).sort((a,b)=>b.path.length-a.path.length)[0];
+  labels.push({x:b.x,index:Number(b.path.slice(prefix.length)),name:label?.text,path:label?.path})
+ }
+ return labels.sort((a,b)=>visual?a.x-b.x:a.index-b.index)
+}
+function showTabs(all,p,q,v){
+ const container=$('layouts');
+ for(const name of ['Stash','Guild Stash','Purchase']){
+  if(p&&p!==name)continue;
+  const nodes=all.filter(n=>n.panel===name);
+  const pages=nodes.filter(n=>n.kind==='page').sort((a,b)=>a.path.localeCompare(b.path,'en',{numeric:true}));
+  if(!pages.length)continue;
+  const menu41=tabLabels(nodes,'2/0/0/1/4/1/',false);
+  const menu42=tabLabels(nodes,'2/0/0/1/4/2/',false);
+  const menu=menu41.some(b=>b.name)?menu41:menu42;
+  const top=tabLabels(nodes,name==='Purchase'?'8/0/':'2/0/0/1/0/',true);
+  const count=pages.filter(x=>x.path.split('/').length<=6).length;
+  const at=i=>menu.find(b=>b.index===i&&b.name)??(top.length===count?top[i]:null);
+  const card=el('section');card.append(el('strong',name));
+  const grid=el('div',null,'grid');
+  for(const n of pages){
+   if(v&&vis(n.isVisible).toLowerCase()!==v)continue;
+   const path=n.path.split('/'),id=+path.at(-1),nested=path.length>6;
+   const source=nested?tabLabels(nodes,path.slice(0,8).join('/')+'/0/',true)[id]:at(id);
+   const parent=nested?(at(+path[5])?.name||'Вкладка '+(+path[5]+1))+' → ':'';
+   const title=parent+(source?.name||(nested?'Подвкладка ':'Вкладка ')+(id+1));
+   if(q&&!title.toLowerCase().includes(q))continue;
+   const row=el('article');
+   row.title=source?.path?'Подпись '+source.path:'Имя не прочитано';
+   row.append(el('b',title),el('small',n.isVisible==null?'Видимость неизвестна':n.isVisible?'Открыта':'Скрыта',tone(n.isVisible)));
+   if(n.isVisible){
+    const items=nodes.filter(x=>x.item&&x.path.startsWith(n.path+'/'));
+    row.append(el('div','Найдено предметов · '+items.length))
+   }
+   grid.append(row)
+  }
+  card.append(grid);
+  container.append(card)
+ }
+}
+const tip=$('tip');
+function hide(){tip.hidden=true}
+function show(button,n){
+ tip.replaceChildren(describe(n));tip.hidden=false;
+ const r=button.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.max(6,r.right+w+12<innerWidth?r.right+8:r.left-w-8)+'px';
+ tip.style.top=Math.max(6,Math.min(innerHeight-h-6,r.top))+'px'
+}
+function itemButton(n,compact){
+ const name=n.item.name,b=el('button',compact?name.split(' ').map(w=>w[0]).join('').slice(0,3):name,'cell');
+ b.classList.add(toneFor(n.item));
+ b.setAttribute('aria-label',name+coord(n));
+ b.onmouseenter=b.onfocus=()=>show(b,n);
+ b.onmouseleave=b.onblur=hide;
+ b.onclick=()=>{
+  hide();const dialog=$('card');
+  $('full').replaceChildren(describe(n));
+  const raw=el('details');raw.append(el('summary','Ключи Mods и исходные значения'));
+  for(const [name,mods] of affixGroups(n.item.properties?.affixes||[])){
+   raw.append(el('div',name,'modgroup'));
+   for(const m of mods)raw.append(el('code',hex(m.vector)+' · '+m.id+' · '+(m.values?.join(', ')||'—')))
+  }
+  $('rawmods').replaceChildren(...(raw.children.length>1?[raw]:[]));
+  $('meta').textContent=n.item.path;$('art').textContent=n.item.icon||'';
+  dialog.showModal()
+ };
+ return b
+}
+function layouts(rows){
+ const groups=new Map(),other=new Map();
+ const add=(m,key,n)=>{if(!m.has(key))m.set(key,[]);m.get(key).push(n)};
+ for(const n of rows){
+  if(!n.item)continue;
+  if(!n.gridColumns||!n.gridRows||n.gridColumns>24||n.gridRows>24||n.column==null||n.row==null||
+     n.column<0||n.row<0||n.column+n.columns>n.gridColumns||n.row+n.rows>n.gridRows){
+   add(other,n.panel,n);continue
+  }
+  add(groups,n.panel+' · '+(n.slot||n.path.split('/').slice(0,-1).join('/')),n)
+ }
+ for(const [key,items] of groups){
+  const cols=items[0].gridColumns,count=items[0].gridRows,used=new Set(),grid=el('div');
+  grid.style.cssText='display:grid;gap:2px;margin:10px 0 20px;max-width:'+cols*46+'px;grid-template-columns:repeat('+cols+',minmax(0,1fr));grid-template-rows:repeat('+count+',minmax(0,1fr));aspect-ratio:'+cols+'/'+count;
+  for(let i=0;i<cols*count;i++){
+   const c=el('div');c.style.cssText='border:1px solid #403a30;background:#141311;grid-column:'+(1+i%cols)+';grid-row:'+(1+Math.floor(i/cols));grid.append(c)
+  }
+  let placed=0;
+  for(const n of items){
+   const cells=[];
+   for(let y=n.row;y<n.row+n.rows;y++)for(let x=n.column;x<n.column+n.columns;x++)cells.push(y*cols+x);
+   if(cells.some(i=>used.has(i))){add(other,n.panel,n);continue}
+   cells.forEach(i=>used.add(i));placed++;
+   const b=itemButton(n,true);
+   b.style.cssText='z-index:1;overflow:hidden;font-size:12px;padding:0;grid-column:'+(1+n.column)+' / span '+n.columns+';grid-row:'+(1+n.row)+' / span '+n.rows;
+   grid.append(b)
+  }
+  $('layouts').append(el('strong',key+' · '+cols+'×'+count+' · '+placed+' предм.'),grid)
+ }
+ for(const [key,items] of other){
+  const row=el('div',null,'row');row.style.margin='10px 0 20px';
+  for(const n of items.sort((a,b)=>a.y-b.y||a.x-b.x)){
+   const b=itemButton(n,false);b.prepend(el('small',n.slot||n.path));row.append(b)
+  }
+  $('layouts').append(el('strong',key+' · Отдельные слоты и предметы вне сетки · '+items.length),row)
+ }
+}
+function atlasView(all,q){
+ const maps=all.filter(n=>n.panel==='Atlas'&&n.isVisible&&/^0\/\d+$/.test(n.path)&&n.width>=8&&(n.kind==='map'||n.mapId||n.text));
+ const inside=n=>n.x>=0&&n.y>=0&&n.x+n.width<=snap.width+1&&n.y+n.height<=snap.height+1;
+ const number=n=>Number(n.path.slice(2));
+ const title=n=>n.text||n.mapId||'';
+ const rows=maps.filter(n=>[n.text,n.mapId,n.path,'#'+number(n)].join(' ').toLowerCase().includes(q));
+ rows.sort((a,b)=>Number(inside(b))-Number(inside(a))||number(a)-number(b));
+ $('summary').textContent=maps.length?'Узлов '+maps.length+' · в окне '+maps.filter(inside).length+' · имён '+maps.filter(n=>title(n)).length+' · совпадений '+rows.length:'Откройте Atlas в игре при включённом чтении панелей.';
+ $('pager').style.display='none';
+ const scroll=el('div',null,'scroll'),table=el('table'),head=el('tr');
+ for(const label of ['Узел','Карта','В окне','Центр X, Y · px','Источник'])head.append(el('th',label));
+ table.append(head);
+ for(const n of rows){
+  const row=el('tr'),name=el('td');
+  name.append(el(title(n)?'strong':'small',title(n)||'Имя не прочитано'));
+  if(n.mapId)name.append(el('code',n.mapId));
+  row.append(el('td','#'+number(n)),name,el('td',inside(n)?'Да':'Нет',tone(inside(n))),
+   el('td',Math.round(n.x+n.width/2)+', '+Math.round(n.y+n.height/2)),el('td',n.mapSource||'—'));
+  table.append(row)
+ }
+ const previous=$('content').firstChild?.scrollTop||0;
+ scroll.append(table);$('content').replaceChildren(scroll);scroll.scrollTop=previous
+}
+function render(){
+ hide();
+ $('layouts').replaceChildren();
+ const player=mode==='player';$('filters').style.display=$('pager').style.display=player?'none':'flex';
+ if(player)return effectCards();
+ const all=snap?.nodes||[],q=$('search').value.trim().toLowerCase(),v=$('visibility').value,p=$('panel').value;
+ $('panel').hidden=$('visibility').hidden=mode==='atlas';
+ $('search').placeholder=mode==='atlas'?'Карта, MapWorlds, #номер…':'Имя, гем, путь, Metadata…';
+ if(mode==='atlas')return atlasView(all,q);
+ const match=n=>mode==='ui'||(mode==='items'&&n.item)||(mode==='gear'&&n.panel==='Inventory'&&n.slot&&n.slot!=='Рюкзак'&&(n.item||n.kind==='slot'))||(mode==='tabs'&&['tab','subtab','switch','page'].includes(n.kind));
+ let rows=all.filter(n=>match(n)&&(!p||n.panel===p)&&(!v||vis(n.isVisible).toLowerCase()===v)&&(!q||JSON.stringify(n).toLowerCase().includes(q)));
+ if(mode==='gear')rows=rows.filter(n=>n.item||!rows.some(o=>o.slot===n.slot&&o.item));
+ if(mode==='items'||mode==='gear')layouts(rows);
+ if(mode==='tabs'){
+  showTabs(all,p,q,v);
+  $('pager').style.display='none';$('content').replaceChildren();
+  $('summary').textContent=$('layouts').childElementCount?'Страницы определяются по UI. Папки меняют нумерацию. Технические элементы доступны в разделе «Все элементы».':'Откройте хранилище или торговлю в игре.';
+  return
+ }
+ const pages=Math.max(1,Math.ceil(rows.length/100));page=Math.min(page,pages-1);
+ $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=!page;$('next').disabled=page+1>=pages;
+ $('summary').textContent=rows.length+' записей · координаты ячеек и гнёзд с нуля · прочерк означает, что данных нет';
+ if(!rows.length){$('content').replaceChildren(el('p','Нет совпадений. Откройте нужное окно в игре или выберите «Все элементы» и проверьте видимость.'));return}
+ const scroll=el('div',null,'scroll'),table=el('table'),head=el('tr');
+ for(const t of ['Окно и путь','IsVisible','Элемент / предмет','Ячейка X, Y','Экран X, Y · px'])head.append(el('th',t));
+ table.append(head);
+ for(const n of rows.slice(page*100,page*100+100)){
+  let tr=el('tr'),a=el('td',n.panel),b=el('td',vis(n.isVisible),tone(n.isVisible)),c=el('td'),it=n.item;
+  a.append(el('code',n.path||'корень'));if(n.slot)a.append(el('strong',n.slot));
+  b.append(el('small','Локально '+vis(n.local)));
+  c.append(it?itemButton(n,false):el('strong',n.text||(n.kind==='map'?(n.mapId||'Узел '+n.panel):kinds[n.kind])));
+  if(it){
+   c.append(el('small','Количество? '+(it.stack??'—')+' · '+it.source));
+   for(const g of [it.gem,...it.gems].filter(Boolean))c.append(el('div',(g.socket>=0?'Гнездо '+g.socket+' · '+g.name+' · ':'')+'ур. '+(g.level??'?')+' · опыт '+(g.experience??'—'),'yes'));
+   c.append(el('code',it.path));if(it.icon)c.append(el('code',it.icon))
+  }else if(n.text)c.append(el('small',kinds[n.kind]));
+  const cell=el('td',n.column==null?'—':n.column+', '+n.row);
+  if(n.columns!=null)cell.append(el('small',n.columns+' × '+n.rows));
+  const screen=el('td',Math.round(n.x)+', '+Math.round(n.y));screen.append(el('small',Math.round(n.width)+' × '+Math.round(n.height)));
+  tr.append(a,b,c,cell,screen);table.append(tr)
+ }
+ scroll.append(table);const previous=$('content').firstChild?.scrollTop||0;$('content').replaceChildren(scroll);scroll.scrollTop=previous
+}
+function update(data){
+ snap=data;$('dump').disabled=!snap;
+ $('chips').replaceChildren();$('warn').textContent='';$('flagsInfo').textContent='';
+ if(snap){
+  const all=snap.nodes;
+  $('status').textContent=new Date(snap.time).toLocaleTimeString()+' · '+snap.status+' · '+snap.readMs.toFixed(1)+' мс · элементов '+all.length+' · предметов '+all.filter(n=>n.item).length+' · с модификаторами '+all.filter(n=>n.item?.properties?.affixes?.length).length;
+  $('warn').textContent=[snap.limited?'Часть дерева пропущена по лимиту':'',snap.failed?'Не прочитано узлов или ссылок '+snap.failed:'',snap.flagOffset==null?'Видимость неизвестна':''].filter(Boolean).join(' · ');
+  $('flagsInfo').textContent='Используется '+(snap.flagOffset==null?'—':hex(snap.flagOffset))+' · кандидаты '+(snap.flagCandidates.map(hex).join(', ')||'не найдены');
+  for(const name of panels){
+   const n=all.find(x=>x.panel===name&&x.kind==='panel'),button=el('button',name+' · '+vis(n?.isVisible),tone(n?.isVisible));
+   button.onclick=()=>{$('panel').value=name;$('visibility').value='';$('search').value='';select(name==='Atlas'?'atlas':'ui')};$('chips').append(button)
+  }
+ }else $('status').textContent=options.enabled?'Вернитесь в игру для чтения':'Чтение выключено';
+ render()
+}
+function select(m){
+ if(mode==='atlas'&&m!=='atlas'){$('panel').value='';$('search').value=''}
+ if(m==='atlas')$('search').value='';
+ mode=m;page=0;for(const b of $('modes').children)b.classList.toggle('on',b.dataset.mode===m);render()}
+for(const b of $('modes').children)b.onclick=()=>select(b.dataset.mode);
+for(const k of ['panel','visibility','search'])$(k).oninput=()=>{page=0;render()};
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Продолжить':'Пауза просмотра';if(!paused)lastTime=''};
+$('dump').onclick=()=>{if(!snap)return;const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'poe1-native-panels/1',snapshot:snap},null,2)],{type:'application/json'}));a.download='poe1-native-panels-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+async function poll(){
+ try{
+  if(!paused){
+   const r=await fetch('/api/panels',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();
+   if(!options)init(d.options);
+   const time=d.snapshot?.time||String(d.options.enabled);
+   if(!paused&&!$('card').open&&time!==lastTime){update(d.snapshot);lastTime=time}
+  }
+ }catch{$('status').textContent='Нет связи с радаром';lastTime=''}
+
+ setTimeout(poll,650)
+}
+$('pictures').checked=localStorage.getItem('poe1.icons')!=='off';
+$('pictures').onchange=()=>localStorage.setItem('poe1.icons',$('pictures').checked?'on':'off');
+loadReference();
+poll();
+</script></html>

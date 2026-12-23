@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>5way_analizer</title>
+<style>
+body{margin:0;background:#14110e;color:#efe6d6;font:16px/1.45 Segoe UI,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px}
+h1{margin:0 0 8px;font-size:28px}
+p{margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+button{background:#3a2c1c;color:#efe6d6;border:1px solid #8a6a3a;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.counts{display:flex;gap:24px;margin:18px 0}
+.counts div{background:#221b14;border:1px solid #8a6a3a;padding:12px 16px;min-width:160px}
+.counts b{display:block;font-size:36px;line-height:1.1}
+#status,#live,#file,#action{white-space:pre-wrap}
+.ok{color:#b7d48a}
+.warn{color:#e0b15a}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{border:1px solid #8a6a3a;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#221b14}
+#crystalLive,#crystalTexts,#crystalLog{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>5way_analizer</h1>
+  <p>Тест блинка: вернитесь в игру и нажмите <b>F8</b>. Персонаж держится в кольце 35–55 от обелиска. Если блинк не вынес за край, он добегает пешком и только потом возвращается. <b>F7</b> — вы увидели реальный старт волны. <b>Esc</b> или повторный F8 останавливают тест.</p>
+  <div class="counts">
+    <div>Программа считает волн<b id="programWaves">0</b></div>
+    <div>Вы отметили волн<b id="userWaves">0</b></div>
+    <div>Таймер<b id="timer">—</b></div>
+  </div>
+  <p id="action">ожидание F8</p>
+  <div class="row">
+    <button type="button" id="start">Старт записи</button>
+    <button type="button" id="stop">Стоп записи</button>
+    <button type="button" id="mark">Отметить волну</button>
+  </div>
+  <p id="status">Ожидание</p>
+  <p id="live">Нет снимка</p>
+  <p id="file"></p>
+  <h1>Кристаллы</h1>
+  <p>На карте нажмите <b>F6</b>. Персонаж найдёт все <code>LegionCocoonCrystal</code>, обойдёт область обелиска, подойдёт к каждому ближе чем на 20 координат и снимет, свободен ли кристалл и что в нём стоит. В свободный кристалл он вставляет кокон: клик по кристаллу, Ctrl+клик по кокону в инвентаре, затем Insert, когда кнопка станет активной. В конце запоминает, сколько кристаллов остались пустыми. Повторный F6 или <b>Esc</b> останавливают проверку.</p>
+  <p id="crystalAction">ожидание F6</p>
+  <div class="row">
+    <button type="button" id="crystalStart">Старт кристаллов</button>
+    <button type="button" id="crystalStop">Стоп кристаллов</button>
+  </div>
+  <p id="crystalLive">Кристаллы ещё не видны</p>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Координаты</th><th>Свободен</th><th>Что стоит</th><th>Уровень</th><th>Опыт</th><th>Вставка</th><th>Заметка</th></tr>
+    </thead>
+    <tbody id="crystalRows"></tbody>
+  </table>
+  <p id="crystalTexts"></p>
+  <p id="crystalLog"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function paint(){
+  try{
+    const r=await fetch('/api/fiveway-analizer',{cache:'no-store'});
+    if(!r.ok) throw Error();
+    const d=await r.json(), s=d.sample||{};
+    $('programWaves').textContent=d.programWaves??0;
+    $('userWaves').textContent=d.userWaves??0;
+    $('timer').textContent=s.timer||'не найден';
+    $('action').textContent=(d.testRunning?'Тест идёт · ':'Тест стоит · ')+(d.action||'ожидание F8');
+    $('action').className=d.testRunning?'ok':'warn';
+    $('status').textContent=(d.recording?'Запись идёт':'Запись стоит')+' · кадров '+(d.samples??0)+' · изменений '+(d.changes??0);
+    $('status').className=d.recording?'ok':'warn';
+    const dist=s.distance==null?'—':Number(s.distance).toFixed(1);
+    const ob=s.found?((s.obeliskX??0).toFixed(1)+' / '+(s.obeliskY??0).toFixed(1)):'не найден';
+    const states=[...(s.states||[])].map(x=>x.name+'='+x.value).join(' · ');
+    $('live').textContent=(s.zone||'нет зоны')+
+      '\nигрок '+(s.playerX??'—')+' / '+(s.playerY??'—')+
+      ' · обелиск '+ob+' · до круга '+dist+
+      ' · в круге '+(s.inside?'да':'нет')+
+      '\nchecking_control_zone '+(s.check??-1)+
+      ' · obelisk_state '+(s.obeliskState??-1)+
+      ' · таймер '+(s.timer||'не найден')+
+      '\nмонстры '+(s.living??0)+'/'+(s.monsters??0)+
+      ' · endless '+(s.endless??0)+
+      ' · эффекты '+(s.effects??0)+
+      '\n'+(s.phase||s.note||'')+(states?'\n'+states:'');
+    $('file').textContent=d.path?('Файл: '+d.path):'';
+    $('start').disabled=!!d.recording;
+    $('stop').disabled=!d.recording;
+    $('crystalAction').textContent=(d.crystalRunning?'Проверка идёт · ':'Проверка стоит · ')+(d.crystalAction||'ожидание F6');
+    $('crystalAction').className=d.crystalRunning?'ok':'warn';
+    const found=d.crystals||[];
+    $('crystalLive').textContent=(found.length
+      ? found.map((c,i)=>(i+1)+'. '+Number(c.x).toFixed(1)+' / '+Number(c.y).toFixed(1)).join('\n')
+      : 'Кристаллы ещё не видны')+
+      '\nвставлено '+(d.crystalInserted??0)+' · пустых '+(d.crystalEmpty??0)+
+      (d.crystalCocoons>=0?' · коконов в инвентаре '+d.crystalCocoons:'');
+    const rows=d.crystalResults||[];
+    const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    $('crystalRows').innerHTML=rows.map(r=>{
+      const free=r.free==null?'неясно':(r.free?'да':'нет');
+      const item=r.item||r.itemPath||'—';
+      const level=r.level==null?'—':(r.level+' / '+(r.maxLevel??'?'));
+      const xp=r.experience==null?'—':(r.experience+' / '+(r.maxExperience??'?'));
+      const extra=[...(r.hoverTexts||[]),...(r.hints||[]),...(r.components||[])].filter(Boolean).join(' · ');
+      const inserted=r.inserted?'да':(r.free?'нет':'—');
+      return '<tr><td>'+r.index+'</td><td>'+Number(r.x).toFixed(1)+' / '+Number(r.y).toFixed(1)+
+        '</td><td>'+free+'</td><td>'+esc(item)+'</td><td>'+level+'</td><td>'+xp+
+        '</td><td>'+inserted+'</td><td>'+esc(r.note||'')+(extra?'<br>'+esc(extra):'')+'</td></tr>';
+    }).join('');
+    const texts=[...(d.crystalTexts||[])];
+    $('crystalTexts').textContent=texts.length?('Последнее наведение:\n'+texts.join('\n')):'';
+    const crystalLog=[...(d.crystalLogLines||[])];
+    $('crystalLog').textContent=(d.crystalLog?('Лог: '+d.crystalLog+'\n'):'')+(crystalLog.length?crystalLog.join('\n'):'');
+    $('crystalStart').disabled=!!d.crystalRunning;
+    $('crystalStop').disabled=!d.crystalRunning;
+  }catch{
+    $('status').textContent='Нет связи с анализатором';
+    $('status').className='warn';
+  }
+}
+async function command(action){
+  await fetch('/api/fiveway-analizer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+  paint();
+}
+$('start').onclick=()=>command('start');
+$('stop').onclick=()=>command('stop');
+$('mark').onclick=()=>command('user-wave');
+$('crystalStart').onclick=()=>command('crystal-start');
+$('crystalStop').onclick=()=>command('crystal-stop');
+paint();
+setInterval(paint,200);
+</script>
+</body>
+</html>

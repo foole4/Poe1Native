@@ -1,0 +1,4 @@
+Build failed:
+[20.12.2026 16:36:23, C:\Users\1650\Downloads\ExileApi-Compiled-master\ExileApi-Compiled-master\Plugins\Source\DevTree_analizer\ElementInspector.cs(102, 67)] CS0103: Имя "Keys" не существует в текущем контексте.
+[20.12.2026 16:36:23, C:\Users\1650\Downloads\ExileApi-Compiled-master\ExileApi-Compiled-master\Plugins\Source\DevTree_analizer\ElementInspector.cs(102, 84)] CS0103: Имя "Keys" не существует в текущем контексте.
+[20.12.2026 16:36:23, C:\Users\1650\Downloads\ExileApi-Compiled-master\ExileApi-Compiled-master\Plugins\Source\DevTree_analizer\ElementInspector.cs(102, 94)] CS0030: Не удается преобразовать тип "ExileCore.Shared.Nodes.HotkeyNodeV2.HotkeyNodeValue" в "int"

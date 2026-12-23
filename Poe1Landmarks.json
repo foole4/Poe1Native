@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "global": [
+    {
+      "source": "tile",
+      "match": "name",
+      "pattern": "waypoint",
+      "label": "Путевая точка",
+      "kind": "custom"
+    },
+    {
+      "source": "tile",
+      "match": "name",
+      "pattern": "boss",
+      "label": "Босс",
+      "kind": "boss"
+    }
+  ],
+  "zones": {
+    "1_1_2": [
+      {
+        "source": "room",
+        "match": "exact",
+        "pattern": "Metadata/Terrain/Act1/Area2/Rooms/Overlays/beach_shore_Cc_01.arm",
+        "label": "beach_shore_Cc_01",
+        "kind": "custom"
+      },
+      {
+        "source": "room",
+        "match": "exact",
+        "pattern": "Metadata/Terrain/Act1/Area2/Rooms/toisland.arm",
+        "label": "toisland",
+        "kind": "custom"
+      }
+    ]
+  }
+}

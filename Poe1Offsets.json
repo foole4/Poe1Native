@@ -1,0 +1,1447 @@
+{
+  "mapIdentity": {
+    "profile": "config/IdentityOffsets.json",
+    "orderBytes": ["IngameData.CurrentAreaHash u32", "IngameData.ServerData ptr", "ServerData.InstanceId i32", "ServerData.IngameData ptr"],
+    "calibration": "DevTree deep x2, разные экземпляры в одном сеансе. Только уникальные совпадения. Перезапустить радар.",
+    "layoutHintsOnly": ["0x2C","0xA0","0x10","0x08"],
+    "warning": "Marshal.OffsetOf не подтверждает адрес в клиенте. После патча повторить калибровку.",
+    "worldXY": "player component[10]+0x120, objects Render or component[0]+0x2B8",
+    "gridXY": "WorldXY / (250 / 23), fractional"
+  },
+  "about": {
+    "game": "PathOfExileSteam.exe · PoE1 x64",
+    "purpose": "Справочник для поиска. Не загружается радаром. Смещения в байтах относительно указанной базы. ptr — чтение 8-байтного указателя, XY — пара float32. Индексы children и компонентов десятичные с нуля.",
+    "sources": [
+      "src/POE2Radar.Core/Game/Poe1Offsets.cs и Poe1Live*.cs @ 2959cdb",
+      "Журналы PoE1 Steam, дампы UI и panels за 18–19.12.2026",
+      "153 отдельных poe1-element/1 за 19.12.2026, один корень UI, клиент 1920×1080"
+    ],
+    "status": {
+      "reader": "Используется кодом. Зависит от версии клиента.",
+      "sourceGuide": "sourceConstants — объявления Poe1Offsets.cs, включая маски, размеры и резервные поля. readerDetails — дополнительные поля Poe1Live*.cs и гипотезы. Примеры иллюстративные, иногда показывают результат перехода по ссылке. Наличие в коде не подтверждает версию игры.",
+  "sourceConstants": {
+    "Root.Slot": {
+      "value": "0x46421C0",
+      "comment": "RVA указателя Game относительно базы PathOfExileSteam.exe"
+    },
+    "Root.Current": {
+      "value": "0x10",
+      "comment": "Game → Current, затем разыменование по +0 даёт State"
+    },
+    "Root.Area": {
+      "value": "0x218",
+      "comment": "State → текущая область"
+    },
+    "Root.Info": {
+      "value": "0xC0",
+      "comment": "Area → описание локации, код и имя",
+      "example": "The Mud Flats"
+    },
+    "Root.Character": {
+      "value": "0x980",
+      "comment": "Area → локальный персонаж",
+      "example": "Metadata/Characters/Dex/Dex"
+    },
+    "ItemMods.Implicit": {
+      "value": "0xC0",
+      "comment": "Mods → вектор собственных свойств базы",
+      "example": "FireAndColdResistImplicitRing1 = 16"
+    },
+    "ItemMods.Explicit": {
+      "value": "0xD8",
+      "comment": "Mods → вектор явных свойств",
+      "example": "ColdDamagePercent4 = 19"
+    },
+    "ItemMods.Enchanted": {
+      "value": "0xF0",
+      "comment": "Mods → вектор зачарований"
+    },
+    "ItemMods.Stride": {
+      "value": "0x38",
+      "comment": "Размер записи модификатора в байтах"
+    },
+    "ItemMods.Definition": {
+      "value": "0x28",
+      "comment": "Запись модификатора → определение с ключом"
+    },
+    "Ui.InGameUi": {
+      "value": "0x290",
+      "comment": "State → корень интерфейса"
+    },
+    "Ui.AlternateUi": {
+      "value": "0xBE8",
+      "comment": "Резервный кандидат корня UI"
+    },
+    "Ui.Hover": {
+      "value": "0x840",
+      "comment": "Наведение в State"
+    },
+    "Ui.Ground": {
+      "value": "0x728",
+      "comment": "InGameUi → наземные подписи",
+      "example": "Waypoint"
+    },
+    "Ui.HoveredLabel": {
+      "value": "0x500",
+      "comment": "Ground → подпись под курсором"
+    },
+    "Ui.Children": {
+      "value": "0xC0",
+      "comment": "Начало массива дочерних элементов"
+    },
+    "Ui.Parent": {
+      "value": "0x1E0",
+      "comment": "Родитель элемента"
+    },
+    "Ui.Position": {
+      "value": "0x144",
+      "comment": "Локальная позиция XY"
+    },
+    "Ui.Size": {
+      "value": "0x268",
+      "comment": "Размер элемента XY"
+    },
+    "Ui.Inventory": {
+      "value": "0x668",
+      "comment": "Панель инвентаря"
+    },
+    "Ui.InventoryAlias": {
+      "value": "0x578",
+      "comment": "Альтернативная ссылка на инвентарь"
+    },
+    "Ui.Stash": {
+      "value": "0x670",
+      "comment": "Личный сундук"
+    },
+    "Ui.GuildStash": {
+      "value": "0x678",
+      "comment": "Гильдейский сундук"
+    },
+    "Ui.NpcDialog": {
+      "value": "0x820",
+      "comment": "Диалог NPC"
+    },
+    "Ui.Rewards": {
+      "value": "0x830",
+      "comment": "Выбор награды"
+    },
+    "Ui.SkillBar": {
+      "value": "0x4C0",
+      "comment": "Панель навыков"
+    },
+    "Ui.Purchase": {
+      "value": "0x840",
+      "comment": "Окно покупки"
+    },
+    "Ui.Atlas": {
+      "value": "0x6A0",
+      "comment": "Панель атласа"
+    },
+    "Ui.World": {
+      "value": "0x6D8",
+      "comment": "Карта мира"
+    },
+    "Ui.Options": {
+      "value": "0xBA0",
+      "comment": "Настройки"
+    },
+    "Ui.League": {
+      "value": "0xE00",
+      "comment": "Панель механики лиги"
+    },
+    "Ui.Item": {
+      "value": "0x450",
+      "comment": "Узел панели → предмет",
+      "example": "Two-Stone Ring"
+    },
+    "Ui.GroundChildIndex": {
+      "value": "6",
+      "comment": "Индекс дочернего элемента Ground с нуля"
+    },
+    "Ui.GroupCount": {
+      "value": "2",
+      "comment": "Число групп подписей"
+    },
+    "Ui.GroupStride": {
+      "value": "72",
+      "comment": "Размер записи группы в байтах"
+    },
+    "Ui.LabelStride": {
+      "value": "32",
+      "comment": "Размер строки подписи в байтах"
+    },
+    "Ui.EntityId": {
+      "value": "28",
+      "comment": "Строка подписи → uint32 ID владельца",
+      "example": 42
+    },
+    "Ui.VisibleBit": {
+      "value": "0x800",
+      "comment": "Битовая маска видимости, проверять и предков",
+      "example": "(flags & 0x800) != 0"
+    },
+    "Ui.ReferenceHeight": {
+      "value": "1600",
+      "comment": "Эталонная высота UI для пересчёта масштаба"
+    },
+    "Ui.WorldItem": {
+      "value": "Metadata/MiscellaneousObjects/WorldItem",
+      "comment": "Путь объекта лута, строка"
+    },
+    "Ui.TextCandidates": {
+      "value": [
+        "0x2F8",
+        "0x358",
+        "0x308",
+        "0x388"
+      ],
+      "comment": "Старые кандидаты текста, требуют проверки"
+    },
+    "Ui.Flags": {
+      "value": "0x1E8",
+      "comment": "Флаги элемента UI. VisibleBit проверяется здесь и у предков"
+    },
+    "Ui.Text": {
+      "value": "0x360",
+      "comment": "Основной текст элемента UI, UTF-16 wstring. Таймер 5way читается отсюда"
+    },
+    "Fiveway.PanelIndex": {
+      "value": "26",
+      "comment": "Индекс панели Domain of Timeless Conflict среди детей InGameUi. После патча может съехать, читатель тогда ищет панель по подписям"
+    },
+    "Fiveway.TimerPath": {
+      "value": "4/0/3/0/0",
+      "comment": "Путь от панели 5way до видимого таймера MM:SS"
+    },
+    "Fiveway.IdlePath": {
+      "value": "0/0",
+      "comment": "Путь от панели 5way до надписи --:-- когда отсчёт скрыт"
+    }
+  },
+  "readerDetails": {
+    "PanelItem.Item": {
+      "value": "0x450, 0x380",
+      "comment": "Кандидаты указателя на предмет. Проверяются Metadata и повторное чтение",
+      "example": "Metadata/Items/Rings/Ring14"
+    },
+    "Stack.quantity": {
+      "value": "0x18",
+      "comment": "Число предметов i32",
+      "example": "40"
+    },
+    "Quality.value": {
+      "value": "0x18",
+      "comment": "Качество i32",
+      "example": "20"
+    },
+    "Sockets.item": {
+      "value": "0x48 + 8*i",
+      "comment": "Указатель на камень в гнезде i",
+      "example": "гнездо 1 → +0x50 при нумерации с нуля"
+    },
+    "SkillGem.level": {
+      "value": "0x2C, 0x1C, 0x24, 0x34",
+      "comment": "Кандидаты i32. Опыт по -4, границы опыта по +4 и +8 относительно уровня",
+      "example": "12"
+    },
+    "Weapon.row": {
+      "value": "0x28",
+      "comment": "Указатель на строку базовых характеристик"
+    },
+    "WeaponRow.stats": {
+      "value": "0x14, 0x18, 0x1C, 0x20",
+      "comment": "Четыре i32, минимум и максимум урона, мс атаки, крит"
+    },
+    "Buffs.vector": {
+      "value": "0x160",
+      "comment": "Вектор эффектов на компоненте Buffs. Радар читает Poe1Offsets.Fields.BuffVector. Поиск 0x10..0x300, если список не подтверждён.",
+      "example": "0x160"
+    },
+    "Buff.definition": {
+      "value": "0x8",
+      "comment": "Указатель на описание эффекта. Поле BuffDefinition. Указатель часто выровнен на 2 или 4 байта, не на 8."
+    },
+    "Buff.name": {
+      "value": "0x0",
+      "comment": "Смещение имени внутри описания. 0 значит имя в первом поле или std::wstring. Поле BuffName."
+    },
+    "Buff.maximum": {
+      "value": "0x18",
+      "comment": "Максимум таймера float",
+      "example": "10.0"
+    },
+    "Buff.timer": {
+      "value": "0x1C",
+      "comment": "Текущее время float",
+      "example": "3.5"
+    },
+    "Buff.count": {
+      "value": "0x42",
+      "comment": "Счётчик u16, смысл зависит от эффекта",
+      "example": "3"
+    },
+    "Life.VitalMax": {
+      "value": "0x2C",
+      "comment": "Max внутри записи жизни. Поле VitalMax."
+    },
+    "Life.VitalCurrent": {
+      "value": "0x30",
+      "comment": "Current внутри записи жизни. Поле VitalCurrent."
+    },
+    "Life.VitalBacklink": {
+      "value": "0x8",
+      "comment": "Обратная ссылка записи на компонент Life. Поле VitalBacklink."
+    },
+    "Flask.StateData": {
+      "value": "поиск",
+      "comment": "State → IngameData. Поле StateData заполняется после чтения пояса Flask1."
+    },
+    "Flask.ServerInventories": {
+      "value": "поиск",
+      "comment": "ServerData → PlayerInventories. Поле ServerInventories. Заряды читаются с компонента Charges."
+    },
+    "Actor.skills": {
+      "value": "0x300..0xA00 step 8",
+      "comment": "Поиск вектора навыков"
+    },
+    "Skill.id": {
+      "value": "0x10",
+      "comment": "Идентификатор u16"
+    },
+    "Skill.effects": {
+      "value": "0x18",
+      "comment": "Указатель на эффекты и определение навыка"
+    },
+    "Skill.uses": {
+      "value": "0x84",
+      "comment": "Кандидат счётчика использований i32, не подтверждён для всех навыков"
+    },
+    "AtlasNode.map": {
+      "value": "0x350",
+      "comment": "Кандидат прямой ссылки, поиск в 0x280..0x500",
+      "example": "Lookout"
+    },
+    "Panel.flags": {
+      "value": "0x1E8..0x260 step 4",
+      "comment": "Поиск поля видимости, дополнительная маска активности 0x2000",
+      "example": "0x1E8"
+    },
+    "Element.self": {
+      "value": "0x8, 0x28",
+      "comment": "Ссылка на тот же узел для проверки структуры"
+    },
+    "LabelBox.modern": {
+      "value": "0xB8, 0x100, 0x108, 0x118, 0x168, 0x172, 0x270",
+      "comment": "Ветка TryBox. Родитель, позиция, поправка, множитель, флаги, режим масштаба, размер"
+    },
+    "LabelBox.legacy": {
+      "value": "0x148, 0x140",
+      "comment": "Варианты родителя. Размер по parentOffset + 0x50, флаги по parentOffset + 8"
+    },
+    "LabelBox.scroll": {
+      "value": "0x400",
+      "comment": "Маска прокрутки"
+    },
+    "Positioned.GridPosition": {
+      "value": "0x34",
+      "comment": "Только layoutHints, в программе Grid вычисляется",
+      "example": "903, 1048"
+    },
+    "Positioned.WorldPosition": {
+      "value": "0x44",
+      "comment": "Только layoutHints, не заменяет Render"
+    },
+    "AreaCode": {
+      "value": "Info + 0",
+      "comment": "Указатель UTF16",
+      "example": "1_1_3"
+    },
+    "AreaIdentity": {
+      "value": "IdentityOffsets.json",
+      "comment": "Значения примера из ExileApi, байтовые смещения локальны",
+      "example": "InstanceId -358933634, Hash 2855009146"
+    }
+  },
+  "dynamic": "Найдено в прошлых логах. Проверять заново при смене области или клиента.",
+      "observed": "Совпадение ссылок в снимках одной сессии. Не гарантирует постоянство.",
+      "candidate": "Гипотеза или резервная разметка.",
+      "interop": "Положение поля в описании структуры DLL. База структуры внутри объекта может быть смещена."
+    }
+  },
+  "reader": {
+    "root": {
+      "Module.Game": "0x46421C0",
+      "Game.Current": "0x10",
+      "Current.State": "0x0",
+      "State.Area": "0x218",
+      "State.InGameUi": "0x290",
+      "State.AlternateUi_candidate": "0xBE8",
+      "State.Hover": "0x840",
+      "Area.Info": "0xC0",
+      "Area.Player": "0x980",
+      "Info.Code_UTF16_ptr": "0x0",
+      "Info.Name_UTF16_ptr": "0x8",
+      "chain": "Game = ptr(module + Slot), Current = ptr(Game + 0x10), State = ptr(Current), Area = ptr(State + 0x218), Player = ptr(Area + 0x980)"
+    },
+    "entity": {
+      "Entity.MetadataRecord_ptr": "0x8",
+      "MetadataRecord.Path_ptr": "0x8",
+      "MetadataRecord.PathLength_i32": "0x18",
+      "Entity.ComponentsBegin": "0x10",
+      "Entity.ComponentsEnd": "0x18",
+      "component": "ptr(ptr(entity + 0x10) + 8 * index)",
+      "componentNames": "vector = ptr(ptr(entity + 0x8) + 0x28) + 0x28",
+      "nameRow": {
+        "stride": "0x10",
+        "name_ptr": "0x0",
+        "index_i32": "0x8"
+      },
+      "Component.Owner_ptr": "0x8"
+    },
+    "coordinates": {
+      "component[0].WorldXY": "0x2B8",
+      "component[10].WorldXY": "0x120",
+      "player": "Расстояние двух показаний до 60 мировых единиц. Для карты берётся вторая пара.",
+      "grid": "worldXY * 23 / 250",
+      "otherEntities": "Render ищется по имени. Резервная пара компонента 0 проверяется по центру клетки.",
+      "tileCenter": "(tileXY + 0.5) * 23"
+    },
+    "entityTree": {
+      "header.head_ptr": "0x0",
+      "header.count_i64": "0x8",
+      "sentinel.root_ptr": "0x8",
+      "node.left": "0x0",
+      "node.parent": "0x8",
+      "node.right": "0x10",
+      "node.isNil_u8": "0x19",
+      "node.entityId_u32": "0x20",
+      "node.entity_ptr": "0x28",
+      "validation": "Число узлов равно count, игрок входит в дерево."
+    },
+    "terrain": {
+      "dimensions.width_i64": "0x0",
+      "dimensions.height_i64": "0x8",
+      "dimensions.tilesVector": "0x10",
+      "vector": {
+        "begin": "0x0",
+        "end": "0x8",
+        "capacityEnd": "0x10"
+      },
+      "experimentalRooms": {
+        "status": "Гипотеза для сверки с mapReference. Смещение AreaGraphs в Area неизвестно. В дампе vectorOffset задаёт кандидата относительно Area.",
+        "graph.roomsVector": "0x58",
+        "room.stride": "0x38",
+        "room.minXY_i32": "0x08",
+        "room.maxXY_i32": "0x10",
+        "room.nameCandidate": "UTF16 по [[room]+0x8]",
+        "units": "тайлы"
+      },
+      "tile.file_ptr": "0x8",
+      "file.path_ptr": "0x8",
+      "file.pathLength_i32": "0x18",
+      "grid": "23 × 23 клетки на тайл. (widthCells + 1) div 2 байт на строку. Младшие 4 бита для чётной X. Ненулевое значение считается проходимым."
+    },
+    "monsters": {
+      "ObjectMagicProperties.Rarity_i32": "0x144",
+      "rarity": [
+        "Normal",
+        "Magic",
+        "Rare",
+        "Unique"
+      ],
+      "Life.recordSearch": "0x150..0x1D0 шаг 0x8",
+      "record.backlink": "0x8",
+      "nextBacklink": [
+        "0x58",
+        "0x60"
+      ],
+      "record.MaxHp_i32": "0x2C",
+      "record.Hp_i32": "0x30",
+      "validation": "Обе ссылки ведут на Life. 0 ≤ HP ≤ MaxHP и MaxHP > 0."
+    },
+    "loot": {
+      "WorldItem.Item_ptr": "0x28",
+      "WorldItem.fallback": "0x20",
+      "Base.row_ptr": "0x10",
+      "row.name_ptr_default": "0x30",
+      "row.nameSearch": "0x18..0x60 шаг 0x8",
+      "RenderItem.icon_ptr": "0x28",
+      "validation": "Metadata/Items/ и Art/2DItems/ проверяются раздельно. Имя базы не всегда совпадает с надписью."
+    },
+    "labels": {
+      "InGameUi.Ground": "0x728",
+      "Ground.HoveredLabel": "0x500",
+      "Element.ChildrenBegin": "0xC0",
+      "Element.ChildrenEnd": "0xC8",
+      "Element.Parent": "0x1E0",
+      "Element.PositionXY": "0x144",
+      "Element.SizeXY": "0x268",
+      "GroundChildIndex": 6,
+      "layers": [
+        "Normal",
+        "Hovered"
+      ],
+      "scale": "clientHeight / Ground.Size.Y. Эмпирическая формула для наземных подписей, обычные панели требуют проверки родителей.",
+      "referenceHeight": 1600,
+      "ownerSearch": "Ground + 0x180, окно 0x680 байт",
+      "textSearch": "0x100..0x420 шаг 8, длина +0x10, capacity +0x18. Точного единого поля текста нет."
+    }
+  },
+  "sourceGuide": "sourceConstants — объявления Poe1Offsets.cs, включая маски, размеры и резервные поля. readerDetails — дополнительные поля Poe1Live*.cs и гипотезы. Примеры иллюстративные, иногда показывают результат перехода по ссылке. Наличие в коде не подтверждает версию игры.",
+  "sourceConstants": {
+    "Root.Slot": {
+      "value": "0x46421C0",
+      "comment": "RVA указателя Game относительно базы PathOfExileSteam.exe"
+    },
+    "Root.Current": {
+      "value": "0x10",
+      "comment": "Game → Current, затем разыменование по +0 даёт State"
+    },
+    "Root.Area": {
+      "value": "0x218",
+      "comment": "State → текущая область"
+    },
+    "Root.Info": {
+      "value": "0xC0",
+      "comment": "Area → описание локации, код и имя",
+      "example": "The Mud Flats"
+    },
+    "Root.Character": {
+      "value": "0x980",
+      "comment": "Area → локальный персонаж",
+      "example": "Metadata/Characters/Dex/Dex"
+    },
+    "ItemMods.Implicit": {
+      "value": "0xC0",
+      "comment": "Mods → вектор собственных свойств базы",
+      "example": "FireAndColdResistImplicitRing1 = 16"
+    },
+    "ItemMods.Explicit": {
+      "value": "0xD8",
+      "comment": "Mods → вектор явных свойств",
+      "example": "ColdDamagePercent4 = 19"
+    },
+    "ItemMods.Enchanted": {
+      "value": "0xF0",
+      "comment": "Mods → вектор зачарований"
+    },
+    "ItemMods.Stride": {
+      "value": "0x38",
+      "comment": "Размер записи модификатора в байтах"
+    },
+    "ItemMods.Definition": {
+      "value": "0x28",
+      "comment": "Запись модификатора → определение с ключом"
+    },
+    "Ui.InGameUi": {
+      "value": "0x290",
+      "comment": "State → корень интерфейса"
+    },
+    "Ui.AlternateUi": {
+      "value": "0xBE8",
+      "comment": "Резервный кандидат корня UI"
+    },
+    "Ui.Hover": {
+      "value": "0x840",
+      "comment": "Наведение в State"
+    },
+    "Ui.Ground": {
+      "value": "0x728",
+      "comment": "InGameUi → наземные подписи",
+      "example": "Waypoint"
+    },
+    "Ui.HoveredLabel": {
+      "value": "0x500",
+      "comment": "Ground → подпись под курсором"
+    },
+    "Ui.Children": {
+      "value": "0xC0",
+      "comment": "Начало массива дочерних элементов"
+    },
+    "Ui.Parent": {
+      "value": "0x1E0",
+      "comment": "Родитель элемента"
+    },
+    "Ui.Position": {
+      "value": "0x144",
+      "comment": "Локальная позиция XY"
+    },
+    "Ui.Size": {
+      "value": "0x268",
+      "comment": "Размер элемента XY"
+    },
+    "Ui.Inventory": {
+      "value": "0x668",
+      "comment": "Панель инвентаря"
+    },
+    "Ui.InventoryAlias": {
+      "value": "0x578",
+      "comment": "Альтернативная ссылка на инвентарь"
+    },
+    "Ui.Stash": {
+      "value": "0x670",
+      "comment": "Личный сундук"
+    },
+    "Ui.GuildStash": {
+      "value": "0x678",
+      "comment": "Гильдейский сундук"
+    },
+    "Ui.NpcDialog": {
+      "value": "0x820",
+      "comment": "Диалог NPC"
+    },
+    "Ui.Rewards": {
+      "value": "0x830",
+      "comment": "Выбор награды"
+    },
+    "Ui.SkillBar": {
+      "value": "0x4C0",
+      "comment": "Панель навыков"
+    },
+    "Ui.Purchase": {
+      "value": "0x840",
+      "comment": "Окно покупки"
+    },
+    "Ui.Atlas": {
+      "value": "0x6A0",
+      "comment": "Панель атласа"
+    },
+    "Ui.World": {
+      "value": "0x6D8",
+      "comment": "Карта мира"
+    },
+    "Ui.Options": {
+      "value": "0xBA0",
+      "comment": "Настройки"
+    },
+    "Ui.League": {
+      "value": "0xE00",
+      "comment": "Панель механики лиги"
+    },
+    "Ui.Item": {
+      "value": "0x450",
+      "comment": "Узел панели → предмет",
+      "example": "Two-Stone Ring"
+    },
+    "Ui.GroundChildIndex": {
+      "value": "6",
+      "comment": "Индекс дочернего элемента Ground с нуля"
+    },
+    "Ui.GroupCount": {
+      "value": "2",
+      "comment": "Число групп подписей"
+    },
+    "Ui.GroupStride": {
+      "value": "72",
+      "comment": "Размер записи группы в байтах"
+    },
+    "Ui.LabelStride": {
+      "value": "32",
+      "comment": "Размер строки подписи в байтах"
+    },
+    "Ui.EntityId": {
+      "value": "28",
+      "comment": "Строка подписи → uint32 ID владельца",
+      "example": 42
+    },
+    "Ui.VisibleBit": {
+      "value": "0x800",
+      "comment": "Битовая маска видимости, проверять и предков",
+      "example": "(flags & 0x800) != 0"
+    },
+    "Ui.ReferenceHeight": {
+      "value": "1600",
+      "comment": "Эталонная высота UI для пересчёта масштаба"
+    },
+    "Ui.WorldItem": {
+      "value": "Metadata/MiscellaneousObjects/WorldItem",
+      "comment": "Путь объекта лута, строка"
+    },
+    "Ui.TextCandidates": {
+      "value": [
+        "0x2F8",
+        "0x358",
+        "0x308",
+        "0x388"
+      ],
+      "comment": "Старые кандидаты текста, требуют проверки"
+    },
+    "Ui.Flags": {
+      "value": "0x1E8",
+      "comment": "Флаги элемента UI. VisibleBit проверяется здесь и у предков"
+    },
+    "Ui.Text": {
+      "value": "0x360",
+      "comment": "Основной текст элемента UI, UTF-16 wstring. Таймер 5way читается отсюда"
+    },
+    "Fiveway.PanelIndex": {
+      "value": "26",
+      "comment": "Индекс панели Domain of Timeless Conflict среди детей InGameUi. После патча может съехать, читатель тогда ищет панель по подписям"
+    },
+    "Fiveway.TimerPath": {
+      "value": "4/0/3/0/0",
+      "comment": "Путь от панели 5way до видимого таймера MM:SS"
+    },
+    "Fiveway.IdlePath": {
+      "value": "0/0",
+      "comment": "Путь от панели 5way до надписи --:-- когда отсчёт скрыт"
+    }
+  },
+  "readerDetails": {
+    "PanelItem.Item": {
+      "value": "0x450, 0x380",
+      "comment": "Кандидаты указателя на предмет. Проверяются Metadata и повторное чтение",
+      "example": "Metadata/Items/Rings/Ring14"
+    },
+    "Stack.quantity": {
+      "value": "0x18",
+      "comment": "Число предметов i32",
+      "example": "40"
+    },
+    "Quality.value": {
+      "value": "0x18",
+      "comment": "Качество i32",
+      "example": "20"
+    },
+    "Sockets.item": {
+      "value": "0x48 + 8*i",
+      "comment": "Указатель на камень в гнезде i",
+      "example": "гнездо 1 → +0x50 при нумерации с нуля"
+    },
+    "SkillGem.level": {
+      "value": "0x2C, 0x1C, 0x24, 0x34",
+      "comment": "Кандидаты i32. Опыт по -4, границы опыта по +4 и +8 относительно уровня",
+      "example": "12"
+    },
+    "Weapon.row": {
+      "value": "0x28",
+      "comment": "Указатель на строку базовых характеристик"
+    },
+    "WeaponRow.stats": {
+      "value": "0x14, 0x18, 0x1C, 0x20",
+      "comment": "Четыре i32, минимум и максимум урона, мс атаки, крит"
+    },
+    "Buffs.vector": {
+      "value": "0x160",
+      "comment": "Вектор эффектов на компоненте Buffs. Радар читает Poe1Offsets.Fields.BuffVector. Поиск 0x10..0x300, если список не подтверждён.",
+      "example": "0x160"
+    },
+    "Buff.definition": {
+      "value": "0x8",
+      "comment": "Указатель на описание эффекта. Поле BuffDefinition. Указатель часто выровнен на 2 или 4 байта, не на 8."
+    },
+    "Buff.name": {
+      "value": "0x0",
+      "comment": "Смещение имени внутри описания. 0 значит имя в первом поле или std::wstring. Поле BuffName."
+    },
+    "Buff.maximum": {
+      "value": "0x18",
+      "comment": "Максимум таймера float",
+      "example": "10.0"
+    },
+    "Buff.timer": {
+      "value": "0x1C",
+      "comment": "Текущее время float",
+      "example": "3.5"
+    },
+    "Buff.count": {
+      "value": "0x42",
+      "comment": "Счётчик u16, смысл зависит от эффекта",
+      "example": "3"
+    },
+    "Life.VitalMax": {
+      "value": "0x2C",
+      "comment": "Max внутри записи жизни. Поле VitalMax."
+    },
+    "Life.VitalCurrent": {
+      "value": "0x30",
+      "comment": "Current внутри записи жизни. Поле VitalCurrent."
+    },
+    "Life.VitalBacklink": {
+      "value": "0x8",
+      "comment": "Обратная ссылка записи на компонент Life. Поле VitalBacklink."
+    },
+    "Flask.StateData": {
+      "value": "поиск",
+      "comment": "State → IngameData. Поле StateData заполняется после чтения пояса Flask1."
+    },
+    "Flask.ServerInventories": {
+      "value": "поиск",
+      "comment": "ServerData → PlayerInventories. Поле ServerInventories. Заряды читаются с компонента Charges."
+    },
+    "Actor.skills": {
+      "value": "0x300..0xA00 step 8",
+      "comment": "Поиск вектора навыков"
+    },
+    "Skill.id": {
+      "value": "0x10",
+      "comment": "Идентификатор u16"
+    },
+    "Skill.effects": {
+      "value": "0x18",
+      "comment": "Указатель на эффекты и определение навыка"
+    },
+    "Skill.uses": {
+      "value": "0x84",
+      "comment": "Кандидат счётчика использований i32, не подтверждён для всех навыков"
+    },
+    "AtlasNode.map": {
+      "value": "0x350",
+      "comment": "Кандидат прямой ссылки, поиск в 0x280..0x500",
+      "example": "Lookout"
+    },
+    "Panel.flags": {
+      "value": "0x1E8..0x260 step 4",
+      "comment": "Поиск поля видимости, дополнительная маска активности 0x2000",
+      "example": "0x1E8"
+    },
+    "Element.self": {
+      "value": "0x8, 0x28",
+      "comment": "Ссылка на тот же узел для проверки структуры"
+    },
+    "LabelBox.modern": {
+      "value": "0xB8, 0x100, 0x108, 0x118, 0x168, 0x172, 0x270",
+      "comment": "Ветка TryBox. Родитель, позиция, поправка, множитель, флаги, режим масштаба, размер"
+    },
+    "LabelBox.legacy": {
+      "value": "0x148, 0x140",
+      "comment": "Варианты родителя. Размер по parentOffset + 0x50, флаги по parentOffset + 8"
+    },
+    "LabelBox.scroll": {
+      "value": "0x400",
+      "comment": "Маска прокрутки"
+    },
+    "Positioned.GridPosition": {
+      "value": "0x34",
+      "comment": "Только layoutHints, в программе Grid вычисляется",
+      "example": "903, 1048"
+    },
+    "Positioned.WorldPosition": {
+      "value": "0x44",
+      "comment": "Только layoutHints, не заменяет Render"
+    },
+    "AreaCode": {
+      "value": "Info + 0",
+      "comment": "Указатель UTF16",
+      "example": "1_1_3"
+    },
+    "AreaIdentity": {
+      "value": "IdentityOffsets.json",
+      "comment": "Значения примера из ExileApi, байтовые смещения локальны",
+      "example": "InstanceId -358933634, Hash 2855009146"
+    }
+  },
+  "dynamic": {
+    "Area.Entities": "0xA58",
+    "Area.TileDimensions": "0xC60",
+    "Area.TileVector_derived": "0xC70",
+    "Area.WalkGridVector": "0xD18",
+    "tileStride_observed": "0x38",
+    "search": "В пределах первых 0x2000 байт области с +0x100 шаг 8. Вектор сетки в пределах dimensions +0x10..+0x180. Шаг тайла вычисляется по длине вектора."
+  },
+  "observed_InGameUi": {
+    "SelfA": {
+      "offset": "0xB8",
+      "samples": 150,
+      "childrenPaths": [
+        "self"
+      ]
+    },
+    "SelfB": {
+      "offset": "0x10C0",
+      "samples": 150,
+      "childrenPaths": [
+        "self"
+      ]
+    },
+    "InventoryAlias": {
+      "offset": "0x578",
+      "samples": 6,
+      "childrenPaths": [
+        "47"
+      ]
+    },
+    "SharedLeftA": {
+      "offset": "0x638",
+      "samples": 53,
+      "childrenPaths": [
+        "51",
+        "49",
+        "45"
+      ]
+    },
+    "SharedLeftB": {
+      "offset": "0x648",
+      "samples": 53,
+      "childrenPaths": [
+        "51",
+        "49",
+        "45"
+      ]
+    },
+    "InventoryRelatedA": {
+      "offset": "0x640",
+      "samples": 6,
+      "childrenPaths": [
+        "47"
+      ]
+    },
+    "InventoryRelatedB": {
+      "offset": "0x650",
+      "samples": 6,
+      "childrenPaths": [
+        "47"
+      ]
+    },
+    "Inventory": {
+      "offset": "0x668",
+      "samples": 6,
+      "childrenPaths": [
+        "47"
+      ]
+    },
+    "Stash": {
+      "offset": "0x670",
+      "samples": 11,
+      "childrenPaths": [
+        "49"
+      ]
+    },
+    "GuildStash": {
+      "offset": "0x678",
+      "samples": 21,
+      "childrenPaths": [
+        "51"
+      ]
+    },
+    "Atlas_MapDevice": {
+      "offset": "0x6A0",
+      "samples": 12,
+      "childrenPaths": [
+        "30"
+      ]
+    },
+    "WorldMap_Waypoint": {
+      "offset": "0x6D8",
+      "samples": 21,
+      "childrenPaths": [
+        "45"
+      ]
+    },
+    "Ground": {
+      "offset": "0x728",
+      "samples": 5,
+      "childrenPaths": [
+        "6"
+      ]
+    },
+    "LargeLayer_unknown": {
+      "offset": "0x758",
+      "samples": 3,
+      "childrenPaths": [
+        "2"
+      ]
+    },
+    "NpcOuter": {
+      "offset": "0x7F0",
+      "samples": 30,
+      "childrenPaths": [
+        "26"
+      ]
+    },
+    "NpcDialog": {
+      "offset": "0x820",
+      "samples": 30,
+      "childrenPaths": [
+        "26/8"
+      ]
+    },
+    "PurchaseWindow": {
+      "offset": "0x840",
+      "samples": 32,
+      "childrenPaths": [
+        "117"
+      ]
+    },
+    "StashTabOptions": {
+      "offset": "0xBA0",
+      "samples": 4,
+      "childrenPaths": [
+        "198"
+      ]
+    },
+    "LeagueInsert_candidate": {
+      "offset": "0xE00",
+      "samples": 5,
+      "childrenPaths": [
+        "36"
+      ]
+    }
+  },
+  "observed_earlier": {
+    "InGameUi.Rewards": "0x830",
+    "InGameUi.SkillBar": "0x4C0",
+    "GuildCell.item_ptr": "0x450",
+    "basis": "Rewards и SkillBar из panels. Для GuildCell 35 совпадений с предметами GuildInventories в трёх прошлых снимках. Новые element не экспортируют предметы."
+  },
+  "candidate": {
+    "visibleLabel": {
+      "groupStride": "0x48",
+      "rowStride": "0x20",
+      "element": "0x0",
+      "entityId": "0x1C"
+    },
+    "legacyUi": {
+      "status": "Резервные варианты, отдельно от рабочей геометрии Ground",
+      "rootCandidates": [
+        "0x8F0",
+        "0x7E8",
+        "0x900",
+        "0x918",
+        "0x520",
+        "0x308"
+      ],
+      "textCandidates": [
+        "0x2F8",
+        "0x358",
+        "0x308",
+        "0x388"
+      ],
+      "visibleMask": "0x800",
+      "scrollMask": "0x400",
+      "A": {
+        "self": "0x8",
+        "parent": "0xB8",
+        "pos": "0x100",
+        "modifier": "0x108",
+        "scale": "0x118",
+        "flags": "0x168",
+        "scaleMode": "0x172",
+        "size": "0x270"
+      },
+      "B": {
+        "self": "0x28",
+        "parent": [
+          "0x140",
+          "0x148"
+        ],
+        "pos": "0xC0",
+        "modifier": "0xA8",
+        "scale": "0xD8",
+        "flags": "parent offset + 8",
+        "scaleMode": "0xB0",
+        "size": "parent offset + 0x50"
+      }
+    },
+    "nativePanels": {
+      "source": "Poe1Live.Panels.cs, Poe1Live.PanelItems.cs. Для проверки в игре через /panels. Все смещения ниже экспериментальные.",
+      "visibility": {
+        "localMask": "0x800",
+        "activeMaskHint": "0x2000",
+        "autoSearch": "0x1E8..0x260, шаг 4",
+        "rule": "Локальный флаг и флаги всех родителей. При неизвестной видимости рамка не рисуется."
+      },
+      "Inventory.children[3]": {
+        "20": "Helm",
+        "21": "Amulet",
+        "23": "RWeapon",
+        "24": "LWeapon",
+        "25": "RWeaponSwap",
+        "26": "LWeaponSwap",
+        "27": "Chest",
+        "28": "LRing",
+        "29": "RRing",
+        "31": "Gloves",
+        "32": "Belt",
+        "33": "Boots",
+        "34": "Flask",
+        "35": "PlayerInventory"
+      },
+      "cell": {
+        "item": [
+          "0x450",
+          "0x380"
+        ],
+        "widthCandidate": "0x458",
+        "heightCandidate": "0x45C"
+      },
+      "Inventory.anchor": "PlayerInventory 936x390 после Flask 390x156. Индексы выше сдвигаются на индекс рюкзака минус 35.",
+      "Grid.pitch": "78 UI, Quad 39. Размер выводится из геометрии группы.",
+      "Mods.native": {
+        "status": "Наблюдения ПКМ 123324–123358, 15 снимков, одна сессия. В 15/15 cell +0x450. В itemInspection.info.panel нет Guild Stash.",
+        "vectors": "От компонента Mods, начало +0 и конец +8 относительно каждой группы. Не искать векторы по всей памяти компонента.",
+        "ImplicitMods": "0xC0 (5 групп)",
+        "ExplicitMods": "0xD8 (10 групп)",
+        "EnchantedMods": "0xF0 (1 группа)",
+        "recordStride": "0x38, проверять кратность длины, до 24 записей",
+        "recordValues": "Кандидат begin +0, end +8, int32. Значения не представлены в старых снимках ПКМ.",
+        "recordDefinition": "+0x28 во всех 55 наблюдениях -> row -> UTF16. Непрочитанные записи пропускать отдельно.",
+        "header": "Прежний поиск имени, редкости и уровня по соседним векторам отключён. До подтверждения смещений использовать Base, не интерпретировать указатели как текст.",
+        "weaponCandidate": "Weapon +0x28 -> row, +0x14 min, +0x18 max, +0x1C ms, +0x20 crit"
+      },
+      "Quality.candidate": "0x18",
+      "Sockets.socketedEntities": "0x48, 6 указателей с шагом 8. Кандидат по сравнению с ExileApi, прежнее 0x30 давало только первые три гема.",
+      "SkillGem.levelCandidates": [
+        "0x2C",
+        "0x1C",
+        "0x24",
+        "0x34"
+      ],
+      "SkillGem.relativeToLevel": {
+        "experience": "-4",
+        "previous": "+4",
+        "next": "+8"
+      },
+      "Stack.count": "0x18",
+      "Buffs.vectorSearch": "0x10..0x300",
+      "Buffs.vector": "Poe1Offsets.Fields.BuffVector, старт 0x160",
+      "Buff": {
+        "definition": "0x8",
+        "name": "0x0",
+        "maxTime": "0x18",
+        "timer": "0x1C",
+        "charges": "0x42"
+      },
+      "Flask": {
+        "stateData": "поиск State → IngameData по указателю персонажа и обратной ссылке ServerData",
+        "serverInventories": "поиск пояса Flask1, предметы Metadata/Items/Flasks/",
+        "charges": "компонент Charges, три i32 Num/PerUse/Max"
+      },
+      "Actor.skillVectorSearch": "0x300..0xA00",
+      "ActorSkill": {
+        "id": "0x10",
+        "effects": "0x18",
+        "uses": "0x84"
+      }
+    }
+  },
+  "interpretation": [
+    "InGameUi + 0x840 ведёт на окно покупки. State + 0x840 относится к наведению. Разные базы.",
+    "0x638 и 0x648 совпадают с разными открытыми панелями. 0x640 и 0x650 совпали с инвентарём только в этой выборке.",
+    "0xB8 и 0x10C0 у InGameUi указывают на сам корень. Не использовать как смещения дочерних окон.",
+    "Ссылки из links показывают только совпадения с цепочкой цели. Отсутствие ссылки в кадре не доказывает, что указатель нулевой."
+  ],
+  "childrenGuide": {
+    "units": "Индексы от корня InGameUi через /, наблюдения для этой сессии. Порядок кнопок меняется.",
+    "Stash": "49/2/0/0/1",
+    "Guild": "51/2/0/0/1",
+    "relativeToStashOrGuild": {
+      "top": "0",
+      "tabName": {
+        "ordered": "4/2/{slot} и его потомки. Читать также при скрытом меню, сохраняя IsVisible=false.",
+        "stripFallback": "0/{button}/0/1. Кнопки с потомками сортировать по X, индекс кнопки может меняться при выборе. Сопоставление только при равном числе страниц и кнопок.",
+        "nameCandidate": "std::wstring, поиск +0x200..+0x6E0 шаг 8, длина +0x10, ёмкость +0x18, inline при cap=7. Пропускать Fontin и имена ресурсов.",
+        "subtabs": "1/{slot}/0/1/0, кнопки по X. Соответствие порядку страниц требует проверки."
+      },
+      "itemInspection": {
+        "observed": "121337, InGameUi -> Stash +0x670, путь от Stash 2/0/0/1/1/1/0/0/8/0. Последний /0 является вложенным элементом. Hover уровнем выше, ширина 105.3 px при 1080p.",
+        "method": "По цепочке target и hover найти видимую ячейку. Сверить cellOffsets с адресом её Item, links с первой записью группы Mods, strides с шагом записи, definitionOffsets с ModRecord. Не использовать адреса другой сессии."
+      },
+      "menu": "4",
+      "dropdown": "4/2",
+      "content": "1/{slot}/0",
+      "nestedButtons": "1/{slot}/0/1/0",
+      "Gem": "1/{slot}/0/0/{0..3}",
+      "Currency": "1/{slot}/0/0/0/{0..2}"
+    },
+    "NPC": "26/8/1",
+    "NPCContinue": "26/8/1/2/0/2/2/0",
+    "PurchasePages": "117/8/0",
+    "PurchaseGrid": "117/8/1/{page}/0",
+    "AtlasNodes": "30/0",
+    "AtlasNames": "В снимке 15:43:13 у 128 из 160 узлов node +0x350 -> WorldAreas, +0x00 -> ID MapWorlds. При пустом имени +0x08 брать название по точному ID из встроенного Poe1MapNames.json. На +0x350 также разрешены известные ID высокоуровневых областей. Без ID имя не угадывать. Резервный поиск требует два разных MapWorlds.",
+    "AffixTier": "Расчёт по RePoE 3.30.0.6 для явных префиксов и суффиксов +0xD8, по группе, параметрам, тегам базы и весам появления. Не является смещением памяти. Не выводить номер из суффикса ID.",
+    "Activate": "30/7/0/3",
+    "WorldSections": "45/2/0/0",
+    "ActGroups": "45/2/0/1/{part}/0/1/0",
+    "WaypointCandidates": "45/2/0/1/0/0/1/1/0/0/2",
+    "Insert": "36/3",
+    "ItemAreaCandidate": "36/4/1"
+  },
+  "notResolved": [
+    "Фиксированные адреса ServerData, Buffs и Actor от объектов клиента",
+    "Идентификаторы вкладок гильдии и соответствие всех вкладок серверным контейнерам",
+    "Идентификаторы товаров, цены, карта назначения Waypoint, устойчивое определение всех названий узлов Atlas и точные действия кнопок без текста",
+    "Масштаб и видимость произвольной панели по сырой памяти"
+  ],
+  "interop_notes": "Из layoutHints в прежних panels. Разметка Marshal.OffsetOf. Не складывать с адресом сущности без проверки начала структуры. EndMarker — граница, не поле данных.",
+  "interop": {
+    "ActorComponentOffsets": {
+      "AnimationControllerPtr": "0x0",
+      "ActionPtr": "0x8",
+      "DetachedActions": "0x10",
+      "ActCollectionWrapper": "0x28",
+      "ActionType": "0x30",
+      "LastPerformedActionId": "0x32",
+      "AnimationId": "0x34",
+      "ActorSkillsArray": "0x38",
+      "ActorSkillsCooldownArray": "0x50",
+      "ActorVaalSkills": "0x68",
+      "DeployedObjectArray": "0x80",
+      "EndMarker": "0x98"
+    },
+    "ActorSkillCooldownOffsets": {
+      "SkillSubId": "0x0",
+      "Cooldowns": "0x4",
+      "MaxUses": "0x1C",
+      "SkillId": "0x20",
+      "EndMarker": "0x28"
+    },
+    "ActorSkillOffsets": {
+      "SkillUseStage": "0x0",
+      "CastType": "0x1",
+      "SubData": "0x8",
+      "EndMarker": "0x40"
+    },
+    "InventoryOffsets": {
+      "ItemHoverState": "0x0",
+      "HoverItem": "0x8",
+      "FakePos": "0x10",
+      "RealPos": "0x18",
+      "CursorInInventory": "0x20",
+      "ItemCount": "0x28",
+      "Highlights": "0x30",
+      "ServerInventoryId": "0x48",
+      "InventorySize": "0x4C",
+      "CursorPtr": "0x58",
+      "EndMarker": "0x60"
+    },
+    "NormalInventoryItemOffsets": {
+      "Item": "0x0",
+      "Width": "0x8",
+      "Height": "0xC",
+      "EndMarker": "0x10"
+    },
+    "ServerDataOffsets": {
+      "MasterAreas": "0x0",
+      "IngameDataPtr": "0x8",
+      "InstanceId": "0x10",
+      "PlayerRelatedData": "0x18",
+      "AtlasTreeContainerPtrs": "0x20",
+      "ActiveAtlasTreeContainerIndex": "0x23",
+      "NetworkState": "0x24",
+      "League": "0x25",
+      "TimeInGame": "0x48",
+      "TimeInGame2": "0x4C",
+      "Latency": "0x50",
+      "PlayerStashTabs": "0x54",
+      "GuildStashTabs": "0x6C",
+      "EaterOfWorldsCounter": "0x84",
+      "SearingExarchCounter": "0x85",
+      "Gold": "0x88",
+      "PartyLeaderName": "0x8C",
+      "PartyStatusType": "0xAC",
+      "PartyAllocationType": "0xAD",
+      "PartyDownscaleDisabled": "0xAE",
+      "CurrentParty": "0xAF",
+      "KnownPlayers": "0xC8",
+      "GuildName": "0xD0",
+      "SkillBarIds": "0xD8",
+      "WorldMousePosition": "0xF4",
+      "QuestFlagsPtr": "0x100",
+      "NearestPlayers": "0x108",
+      "MinimapIcons": "0x120",
+      "EntityEffects": "0x138",
+      "PlayerInventories": "0x150",
+      "NPCInventories": "0x168",
+      "GuildInventories": "0x180",
+      "TradeChatChannel": "0x198",
+      "GlobalChatChannel": "0x19A",
+      "InstanceType": "0x19C",
+      "LastActionId": "0x19E",
+      "CompletedMapsCount": "0x1A0",
+      "MechanicHandlers": "0x1A4",
+      "MavenWitnessedAreas": "0x1BC",
+      "CompletedAreas": "0x1EC",
+      "BonusCompletedAreas": "0x21C",
+      "InfluencedRegions": "0x24C",
+      "PlacedCurrencyOrders": "0x264",
+      "ActiveBetrayalMembers": "0x280",
+      "BetrayalMemberRelationships": "0x368",
+      "DialogDepth": "0x380",
+      "MonsterLevel": "0x384",
+      "MonstersRemaining": "0x385",
+      "CurrentDelveFlares": "0x386",
+      "CurrentDelveDynamite": "0x388",
+      "CurrentAzuriteAmount": "0x38C",
+      "CurrentSulphiteAmount": "0x390",
+      "CurrentWildWisps": "0x392",
+      "CurrentVividWisps": "0x394",
+      "CurrentPrimalWisps": "0x396",
+      "BlightLanes": "0x398",
+      "DeliriumRewards": "0x3B0",
+      "Artifacts": "0x3C8",
+      "EndMarker": "0x3F0"
+    },
+    "ServerInventoryOffsets": {
+      "InventType": "0x0",
+      "InventSlot": "0x1",
+      "IsRequested": "0x2",
+      "Columns": "0x4",
+      "Rows": "0x8",
+      "InventoryItems": "0xC",
+      "InventorySlotItemsPtr": "0x28",
+      "ItemCount": "0x30",
+      "ServerRequestCounter": "0x38",
+      "Hash": "0x40",
+      "EndMarker": "0x48"
+    },
+    "ServerStashTabOffsets": {
+      "Name": "0x0",
+      "Color": "0x20",
+      "InitiateFlags": "0x24",
+      "MemberFlags": "0x25",
+      "OfficerFlags": "0x26",
+      "TabType": "0x28",
+      "DisplayIndex": "0x2C",
+      "Flags": "0x2E",
+      "Affinity": "0x30",
+      "EndMarker": "0x38"
+    },
+    "SkillGemOffsets": {
+      "Head": "0x0",
+      "AdvanceInformation": "0x10",
+      "TotalExpGained": "0x18",
+      "Level": "0x1C",
+      "ExperiencePrevLevel": "0x20",
+      "ExperienceMaxLevel": "0x24",
+      "QualityType": "0x28",
+      "SupportGemIndex": "0x2C",
+      "EndMarker": "0x30"
+    },
+    "SocketsComponentOffsets": {
+      "Sockets": "0x0",
+      "SocketedGems": "0x18",
+      "LinkSizes": "0x48",
+      "EndMarker": "0x60"
+    },
+    "StashElementOffsets": {
+      "StashTitlePanelPtr": "0x0",
+      "ExitButtonPtr": "0x8",
+      "StashTabContainerPtr1": "0x10",
+      "EndMarker": "0x18"
+    },
+    "StashTabContainerOffsets": {
+      "TabSwitchBarPtr": "0x0",
+      "ViewAllStashesButtonPtr": "0x8",
+      "PinStashTabListButtonPtr": "0x10",
+      "Stashes": "0x18",
+      "VisibleStashIndex": "0x30",
+      "EndMarker": "0x38"
+    }
+  },
+  "observedClickPaths": {
+    "notes": "Полные уникальные пути целей по 150 текущим цепочкам. Значение — число снимков. Три случая только beforeClick исключены.",
+    "counts": {
+      "51/2/0/0/1/4": 1,
+      "51/2/0/0/1/4/2/0/0/1": 1,
+      "51/2/0/0/1/1/0/0/1/0/4/0/1": 3,
+      "51/2/0/0/1/1/0/0/1/0/0/0/1": 1,
+      "51/2/0/0/1/1/0/0/1/0/1/0/1": 1,
+      "51/2/0/0/1/4/2/3/0/1": 1,
+      "51/2/0/0/1/1/3/0/1/0/4": 1,
+      "51/2/0/0/1/1/3/0/1/0/10/0/1": 1,
+      "51/2/0/0/1/1/3/0/1/0/10": 1,
+      "51/2/0/0/1/4/2/4/0/1": 1,
+      "51/2/0/0/1/1/4/0/0/0": 1,
+      "51/2/0/0/1/1/4/0/0/1": 1,
+      "51/2/0/0/1/1/4/0/0/2": 1,
+      "51/2/0/0/1/1/4/0/0/3": 1,
+      "51/2/0/0/1/4/2/2/0/1": 1,
+      "51/2/0/0/1/1/2/0/1": 1,
+      "51/2/0/0/1/1/2/0/0/0/1/0": 1,
+      "51/2/0/0/1/1/2/0/0/0/1": 1,
+      "51/2/0/0/1/1/2/0/0/0/2": 1,
+      "198": 4,
+      "49/2/0/0/1/0/10": 3,
+      "49/2/0/0/1/0/10/0/1": 1,
+      "49/2/0/0/1/1/3/0/0/0": 1,
+      "49/2/0/0/1/1/3/0/0/1": 1,
+      "49/2/0/0/1/1/3/0/0/2": 1,
+      "49/2/0/0/1/1/3/0/0/3": 1,
+      "49/2/0/0/1/1/9/0/1/0/2": 1,
+      "49/2/0/0/1/1/4/0/0/0/1": 1,
+      "49/2/0/0/1/1/4/0/0/0/2": 1,
+      "26/8/1/0": 2,
+      "26/8/1/1/2/2/0": 3,
+      "26/8/1/1/2/1/0": 6,
+      "26/8/1/0/2/2/2/0": 1,
+      "26/8/1/0/2/2/1/0": 1,
+      "26/8/1/0/2/2/0/0": 2,
+      "26/8/1/1/2/4/0": 2,
+      "26/8/1": 4,
+      "26/8/1/2/0/2": 1,
+      "26/8/1/2/0/2/2/0": 3,
+      "26/8/1/2/0": 1,
+      "26/8/1/0/2/1/0/0": 1,
+      "26/8/1/0/0/1/2/0": 1,
+      "26/8/1/0/0/1/1/0": 1,
+      "26/8/1/0/0/1/0/0": 1,
+      "117": 1,
+      "117/8/0/8": 1,
+      "117/8/0/0": 3,
+      "117/8/0/1": 3,
+      "117/8/0/2": 3,
+      "117/8/0/3": 2,
+      "117/8/0/4": 3,
+      "117/8/0/5": 1,
+      "117/8/0/6": 1,
+      "117/8/1/0/0": 3,
+      "117/8/1/0/0/18": 2,
+      "117/8/1/0/0/17": 1,
+      "117/8/1/2/0/7": 1,
+      "117/8/1/2/0/27": 1,
+      "117/8/1/2/0": 1,
+      "117/4/1/0": 2,
+      "117/8/1/0/0/5": 1,
+      "117/8/1/2/0/10": 1,
+      "117/8/1/0/0/18/0": 1,
+      "47/3/26/1/0": 1,
+      "47/3/29/1/0": 4,
+      "30/0/105": 1,
+      "30/0/39": 1,
+      "30/0/154": 1,
+      "30/0/89": 1,
+      "30/0/87": 1,
+      "30/0/36": 1,
+      "30/0/73": 1,
+      "30/0/142": 1,
+      "30/0/141": 1,
+      "30/0/100": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/0": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/13": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/10": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/8": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/7": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/6": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/4": 1,
+      "45/2/0/1/0/0/1/1/0/0/2/5": 1,
+      "45": 1,
+      "45/2/0/0/3": 1,
+      "45/2/0/0/1": 1,
+      "45/2/0/0/0": 1,
+      "45/2/0/1/0/0/1/0/5": 1,
+      "45/2/0/1/0/0/1/0/0": 1,
+      "45/2/0/1/0/0/1/0/2": 1,
+      "45/2/0/1/0/0/1/0/3": 1,
+      "45/2/0/1/1/0/1/0/5": 1,
+      "45/2/0/1/1/0/1/0/0": 1,
+      "45/2/0/1/1/0/1/0/1": 1,
+      "45/2/0/1/1/0/1/0/2": 1,
+      "45/2/0/1/1/0/1/0/3": 1,
+      "47/3/43/18": 1,
+      "30/7/0/3/1": 1,
+      "30/7/0/3": 1,
+      "2": 3,
+      "6/0/4/1/0": 1,
+      "6/0/4/0/0": 1,
+      "6/0/4/1/3": 1,
+      "36": 1,
+      "36/3/1": 1,
+      "36/2": 1,
+      "36/4/1": 1,
+      "36/3": 1,
+      "6/1/0/2": 2
+    }
+  }
+}

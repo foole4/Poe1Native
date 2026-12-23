@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE 1 · Плагины</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;background:#100f0e;color:#f5ead5;font:15px/1.5 "Segoe UI",sans-serif;max-width:920px;margin:auto;padding:24px;accent-color:#e9be77}
+header,.line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{padding-bottom:16px;border-bottom:1px solid #493e32}
+a,output{color:#e9be77}h1,h2{font-family:Georgia,serif;font-weight:400}h2{margin:0;font-size:21px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px;margin:20px 0}
+section{padding:18px;background:#1b1917;border:1px solid #403529;border-radius:10px}
+p,small{color:#bcb09d}input{cursor:pointer;vertical-align:middle}input[type=checkbox]{width:18px;height:18px}
+input[type=range]{width:90px}article{margin:20px 0;padding:18px;text-align:center;background:#101819}
+b{display:inline-block;padding:3px 10px;background:#050505;color:#eee;font-weight:500}
+#save{color:#88d4be}#list,#drops{max-height:360px;overflow:auto}
+#drops div{padding:10px 0;border-top:1px solid #38312b;overflow-wrap:anywhere}
+#drops code,#drops small{display:block;color:#bcb09d}
+#drops strong{color:#e9be77}
+section+section{margin-top:18px}
+input[type=search]{font:inherit;border-radius:5px;border:1px solid #604f3a;padding:8px;width:100%;margin:12px 0;background:#100f0e}#list div{padding:7px 0;font:13px Consolas,monospace;overflow-wrap:anywhere;border-top:1px solid #38312b}
+</style>
+<header><a href="/">← Карта и маркеры</a><a href="/panels">Интерфейс и предметы →</a><span id="save" role="status">Подключение…</span></header>
+<h1>Плагины · Надписи</h1>
+<p>Рамки видны в активном окне игры, даже когда карта и мини-оверлей скрыты. Включите игровые подписи и вернитесь в игру.</p>
+<main id="cards"></main>
+<section><h2>Проверка и управление</h2>
+<p>Источник — память клиента PoE1 Steam. Включите подписи в игре. Радар ищет их автоматически, пока окно игры активно. Статус и время чтения показаны в разделе «Экранные надписи».</p>
+<p><label><input id="testFrame" type="checkbox" disabled> Контрольная рамка TEST вверху игрового окна</label></p>
+<p>Рамка TEST проверяет только отрисовку. Сначала убедитесь, что цветные рамки совпадают с реальными подписями.</p>
+<label><input id="hotkeys" type="checkbox" disabled> Разрешить клики по видимым рамкам</label>
+<p><label>Минимальный интервал F6 <input type="range" id="lootDelay" min="50" max="500" step="10" disabled>
+<output id="delayValue"></output></label></p>
+<p>Каждый клик ждёт подтверждения наведения. Не двигайте мышь во время серии.
+Счётчик показывает отправленные клики. Поднятие предмета зависит также от расстояния и отклика игры.</p>
+<p>F6 — по одному клику на каждую видимую подпись лута. F7 — один клик по ближайшей к курсору подписи объекта. Повторное нажатие или Esc останавливает очередь. Работает при закрытой карте и включённых рамках соответствующей группы. Закройте меню и инвентарь перед нажатием.</p></section>
+<section>
+<h2>Персонаж и панели · снимок</h2>
+<p>Выберите JSON из DevTree → Save panels &amp; skills. Файл читается в браузере и не отправляется на сервер. Состояние в момент записи, без автообновления.</p>
+<label>Один снимок или два для сравнения эффектов <input id="panelFile" type="file" accept=".json" multiple></label>
+<p id="panelTime"></p><div id="panelReport" style="overflow-wrap:anywhere"></div>
+</section>
+<section><h2>Загруженные объекты зоны</h2>
+<p>Лут, переходы, Waypoint, NPC и сундуки видны здесь и без экранной подписи. X и Y указаны в клетках карты. Справочное имя относится к типу предмета, точное имя редкого предмета зависит от его свойств.</p>
+<input type="search" id="search" placeholder="Имя, Metadata или Art/2DItems/…" aria-label="Поиск предмета">
+<small id="itemCounts"></small><div id="drops"></div></section>
+<section><h2>Экранные надписи</h2><p id="status"></p><small id="counts"></small><div id="list"></div>
+<details><summary id="outsideCount"></summary>
+<p>Сюда попадают и частично видимые подписи. Рамка появится, когда вся надпись окажется в игровой области. Клики по этому списку отключены.</p>
+<div id="outside"></div></details></section>
+<script>
+const $=id=>document.getElementById(id);
+$('panelFile').onchange=async function(){
+  const file=this.files[0], target=$('panelReport');
+  target.replaceChildren();
+  $('panelTime').textContent='';
+  if(!file)return;
+  try{
+    const files=Array.from(this.files);
+    if(files.length>2||files.some(f=>f.size>32*1024*1024))throw Error();
+    const shots=await Promise.all(files.map(async f=>JSON.parse(await f.text())));
+    if(shots.some(s=>s.schema!=='poe1-panels/1'||!Number.isFinite(Date.parse(s.started))))throw Error();
+    shots.sort((a,b)=>Date.parse(a.started)-Date.parse(b.started));
+    const d=shots.at(-1);
+    const name=i=>i?.name||i?.path?.split('/').pop()||'—';
+    const gem=i=>name(i)+(i?.gem?.Level!=null?' ур. '+i.gem.Level:'');
+    function group(title,rows,format){
+      const box=document.createElement('details'),head=document.createElement('summary');
+      head.textContent=title+' · '+(rows?.length??'нет данных');
+      box.append(head);target.append(box);
+      for(const r of rows||[]){
+        const line=document.createElement('div');
+        line.style.cssText='padding:6px 10px;border-bottom:1px solid #403529;white-space:pre-line';
+        line.textContent=r==null?'Не прочитано':format(r);
+        box.append(line);
+      }
+    }
+    $('panelTime').textContent=new Date(d.started).toLocaleString()+(d.truncated?' · часть записей пропущена из-за лимита':'')+' · ошибок чтения '+(d.errors?.length??0);
+    if(shots.length===2){
+      const old=shots[0],note=document.createElement('p');
+      note.textContent='Сравнение с '+new Date(old.started).toLocaleString()+'. Списки ниже относятся к последнему снимку.';
+      target.append(note);
+      if(old.hidden||d.hidden||!d.player||old.player!==d.player||old.ui!==d.ui||!Array.isArray(old.buffs)||!Array.isArray(d.buffs)||[...old.buffs,...d.buffs].some(b=>!b?.Name)){
+        note.textContent+=' Для сравнения нужны полные списки эффектов одного персонажа в одном сеансе с открытыми адресами.';
+      }else{
+        const changes=[];
+        for(const key of new Set([...old.buffs,...d.buffs].map(b=>b.Name))){
+          const a=old.buffs.filter(b=>b.Name===key),b=d.buffs.filter(b=>b.Name===key);
+          const title=(b[0]||a[0]).DisplayName||key;
+          if(a.length!==b.length)changes.push(title+' · экземпляров '+a.length+' → '+b.length);
+          if(a.length===1&&b.length===1)for(const k of ['Charges','BuffCharges','BuffStacks'])
+            if(a[0][k]!=null&&b[0][k]!=null&&a[0][k]!==b[0][k])changes.push(title+' · '+k+' '+a[0][k]+' → '+b[0][k]);
+        }
+        group('Изменения эффектов',changes,String);
+      }
+    }
+    if(d.guildScan){
+      const g=d.guildScan;
+      group('Guild Stash · вкладка '+g.index+' · загружено во всех контейнерах '+g.loaded+' · узлов '+g.visited+' · ошибок '+g.failed+(g.limited?' · достигнут лимит':'')+' · рамок',g.hits,
+        h=>gem(h.item)+' · '+h.source+(h.box?' · X '+Math.round(h.box.x)+' Y '+Math.round(h.box.y):''));
+    }else if(d.guild?.IsVisible===false){
+      const hint=document.createElement('p');hint.textContent='Guild Stash закрыто в момент снимка. Загруженные предметы гильдии показаны отдельно.';target.append(hint);
+    }
+    group('Эффекты',d.buffs,b=>[b.DisplayName||b.Name,'Charges '+(b.Charges??'—'),'BuffCharges '+(b.BuffCharges??'—'),'Стаков '+(b.BuffStacks??'—'),'Таймер '+(b.Timer??'—')].join(' · '));
+    group('Умения',d.skills,s=>[s.Name||s.InternalName||s.Id,s.IsOnSkillBar?'Слот '+s.SkillSlotIndex:'',s.IsOnCooldown?'Перезарядка':'','Применений '+(s.RemainingUses??'—'),'Стоимость '+(s.Cost??'—')].filter(Boolean).join(' · '));
+    group('Открытые слоты и панели',d.grids,g=>[g.panel,...(g.cells||[]).map(c=>gem(c?.item)+' ['+(c?.cell?.InventPosX??'?')+', '+(c?.cell?.InventPosY??'?')+']')].join('\n'));
+    for(const [title,tabs,info] of [['Stash',d.tabs,d.stash],['Guild Stash',d.guildTabs,d.guild]])
+      group(title,tabs,t=>[t.VisibleIndex,t.Name,t.TabType,info?.IsVisible&&t.VisibleIndex!=null&&info.IndexVisibleStash===t.VisibleIndex?'открыта':''].filter(v=>v!==null&&v!=='').join(' · '));
+    for(const [title,rows] of [['Предметы персонажа и хранилища',d.inventories],['Гильдия',d.guildInventories],['NPC',d.npcInventories]])
+      group(title,rows,h=>[ [h.holder?.Id,h.inventory?.InventSlot,h.inventory?.InventType,h.items==null?'нет данных':h.items.length+' предм.'].join(' · '),
+        ...(h.items||[]).map(i=>[gem(i?.item),...(i?.gems||[]).map(g=>'гнездо '+g?.socket+' — '+gem(g?.item))].join(' · '))].join('\n'));
+    group('Диалоги и награды',d.panels?.filter(p=>p?.panel?.IsVisible&&['NPC','Rewards'].includes(p.name)),p=>[p.name,...p.children.map(c=>c.text||(c.item?gem(c.item):'')).filter(Boolean)].join('\n'));
+    group('Ошибки чтения',d.errors,String);
+  }catch{target.replaceChildren();$('panelTime').textContent='Выберите один или два файла poe1-exileapi-panels-*.json до 32 МБ каждый.'}
+};
+let options,version=0,pending=Promise.resolve(),timer;
+function save(){
+  const v=++version;
+  $('save').textContent='Сохранение…';
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    const body=JSON.stringify(options);
+    pending=pending.then(async()=>{
+      const res=await fetch('/api/plugins',{method:'POST',headers:{'Content-Type':'application/json'},body});
+      if(!res.ok)throw Error();
+      if(v===version)$('save').textContent='Сохранено';
+    }).catch(()=>{$('save').textContent='Не удалось сохранить'});
+  },120);
+}
+function card(key,title,sample){
+  const s=options[key],box=document.createElement('section');
+  box.innerHTML='<div class="line"><h2></h2><label><input type="checkbox"> Рамки</label></div><article><b></b></article><div class="line"><label>Цвет <input type="color"></label><label>Толщина <input type="range" min="1" max="6"> <output></output></label></div>';
+  box.querySelector('h2').textContent=title;
+  const preview=box.querySelector('b'),[enabled,color,size]=box.querySelectorAll('input');
+  preview.textContent=sample;enabled.checked=s.visible;color.value=s.color;size.value=s.size;
+  function update(){
+    preview.style.outline=s.visible?s.size+'px solid '+s.color:'none';
+    box.querySelector('output').textContent=s.size+' px';
+  }
+  box.oninput=()=>{s.visible=enabled.checked;s.color=color.value;s.size=Number(size.value);update();save()};
+  update();$('cards').append(box);
+}
+let nearby=[],lastItems='';
+function items(){
+  const q=$('search').value.toLowerCase().trim();
+  const key=JSON.stringify([q,nearby]);
+  if(key===lastItems)return;
+  lastItems=key;
+  const loot=nearby.filter(o=>o.item);
+  const found=nearby.filter(o=>[o.path,o.displayName,o.item?.icon,o.item?.metadata].some(t=>t?.toLowerCase().includes(q)));
+  $('itemCounts').textContent='Предметов '+loot.length+' · имён баз '+loot.filter(o=>o.item.baseName).length+
+    ' · иконок '+loot.filter(o=>o.item.icon).length+' · прочих объектов '+(nearby.length-loot.length)+' · показано '+found.length;
+  $('drops').replaceChildren(...found.map(o=>{
+    const line=document.createElement('div');
+    function add(tag,text){
+      const el=document.createElement(tag);el.textContent=text;line.append(el);
+    }
+    add('strong',o.displayName+(o.distance==null?'':' · '+o.distance.toFixed(1)+' кл.'));
+    if(o.gridX!=null)add('small','Карта · X '+o.gridX.toFixed(1)+' · Y '+o.gridY.toFixed(1));
+    add('code',o.item?.metadata||o.path);
+    if(o.item){
+      add('code',o.item.icon||'Иконка не прочитана');
+      add('small',o.item.status);
+    }
+    return line;
+  }));
+}
+$('search').oninput=items;
+async function poll(){
+  try{
+    const response=await fetch('/api/plugins',{cache:'no-store'});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!options){
+      options=data.plugins;card('signs','Переходы, NPC и прочее','The Mud Flats');card('loot','Лут','Chain Belt');
+      const delay=$('lootDelay');
+      delay.value=options.lootIntervalMs;delay.disabled=false;
+      $('delayValue').textContent=delay.value+' мс';
+      delay.oninput=()=>{options.lootIntervalMs=Number(delay.value);$('delayValue').textContent=delay.value+' мс';save()};
+      for(const key of ['testFrame','hotkeys']){
+        $(key).checked=options[key];$(key).disabled=false;
+        $(key).onchange=()=>{options[key]=$(key).checked;save()};
+      }
+      $('save').textContent='Автосохранение';
+    }
+    nearby=data.nearby||[];items();
+    $('status').textContent=data.pluginStatus;
+    const labels=data.labels,loot=labels.filter(l=>l.loot).length;
+    $('counts').textContent='Подписи '+(labels.length-loot)+' · лут '+loot;
+    const outside=data.offscreenLabels||[];
+    $('outsideCount').textContent='За границей игровой области · '+outside.length;
+    function row(l){
+      const line=document.createElement('div');
+      line.style.color=options[l.loot?'loot':'signs'].color;
+      line.textContent=l.source+' · '+(l.loot?'Лут':'Объект')+' · '+(l.text||'текст не прочитан')+
+        ' · центр X '+Math.round(l.x+l.width/2)+' Y '+Math.round(l.y+l.height/2)+
+        ' · '+Math.round(l.width)+' × '+Math.round(l.height)+' px · '+l.path;
+      return line;
+    }
+    $('list').replaceChildren(...labels.map(row));
+    $('outside').replaceChildren(...outside.map(row));
+  }catch{$('status').textContent='Нет связи с радаром'}
+  setTimeout(poll,500);
+}
+poll();
+</script></html>
